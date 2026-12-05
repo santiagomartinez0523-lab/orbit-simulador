@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT - Simulador Espacial Interactivo 3D</title>
+    <meta name="description" content="Explora el sistema solar en 3D con ORBIT: órbitas interactivas, controles de cámara, velocidad temporal y fichas astrofísicas detalladas.">
+    <meta name="theme-color" content="#030308">
+
+    <!-- OPEN GRAPH / REDES SOCIALES -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ORBIT - Simulador Espacial Interactivo 3D">
+    <meta property="og:description" content="Explora el sistema solar en 3D con órbitas animadas, perspectivas de cámara interactivas y datos astrofísicos.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ORBIT - Simulador Espacial Interactivo 3D">
+    <meta name="twitter:description" content="Explora el sistema solar en 3D con órbitas animadas y fichas astrofísicas detalladas.">
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    
+    <!-- TIPOGRAFÍAS AEROESPACIALES OPTIMIZADAS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <!-- LIENZO DINÁMICO DE ESTRELLAS FUGACES Y POLVO CÓSMICO -->
+    <canvas id="space-canvas"></canvas>
+
+    <!-- FONDO DE ESTRELLAS CON PARPADEO ATMOSFÉRICO -->
+    <div class="stars-container">
+        <div class="stars"></div>
+        <div class="stars2"></div>
+    </div>
+
+    <!-- TOOLTIP HOLOGRÁFICO FLOTANTE (HOVER HUD) -->
+    <div id="planet-tooltip" class="planet-tooltip">
+        <div class="tooltip-header" id="tooltip-name">La Tierra</div>
+        <div class="tooltip-sub" id="tooltip-type">Planeta Rocoso</div>
+        <div class="tooltip-hint">Clic para inspeccionar</div>
+    </div>
+
+    <!-- BARRA DE BÚSQUEDA RÁPIDA -->
+    <header class="search-container">
+        <div class="search-icon-wrapper">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+        </div>
+        <input type="text" id="search-bar" aria-label="Buscar cuerpo celeste" placeholder="Buscar cuerpo celeste (ej: Tierra, Júpiter, Urano)..." oninput="filterSearch()">
+    </header>
+
+    <!-- SIDEBAR IZQUIERDO: CATÁLOGO DE CUERPOS CELESTES (SOLO CLICK) -->
+    <nav class="sidebar" id="sidebar" aria-label="Catálogo de cuerpos celestes">
+        <!-- Pestaña lateral para alternar apertura con clic -->
+        <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Catálogo Celeste" aria-label="Abrir o cerrar catálogo celeste">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span class="sidebar-toggle-text">CATÁLOGO</span>
+        </button>
+
+        <div class="sidebar-header">
+            <h3>ORBIT</h3>
+            <button class="sidebar-close-btn" onclick="toggleSidebar()" title="Cerrar catálogo" aria-label="Cerrar catálogo">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <ul class="sidebar-menu" id="menu-list">
+            <li class="menu-section" data-section="estrellas">Estrellas y Núcleos</li>
+            <li data-name="sol"><button onclick="selectObject('sol')"><span class="celestial-bullet bullet-star"></span>El Sol</button></li>
+            <li data-name="agujero negro sagitario"><button onclick="selectObject('agujero')"><span class="celestial-bullet bullet-minor"></span>Agujero Negro</button></li>
+            
+            <li class="menu-section" data-section="planetas">Planetas Interiores</li>
+            <li data-name="mercurio"><button onclick="selectObject('mercurio')"><span class="celestial-bullet bullet-planet"></span>Mercurio</button></li>
+            <li data-name="venus"><button onclick="selectObject('venus')"><span class="celestial-bullet bullet-planet"></span>Venus</button></li>
+            <li data-name="tierra"><button onclick="selectObject('tierra')"><span class="celestial-bullet bullet-planet"></span>Tierra</button></li>
+            <li data-name="marte"><button onclick="selectObject('marte')"><span class="celestial-bullet bullet-planet"></span>Marte</button></li>
+
+            <li class="menu-section" data-section="gigantes">Planetas Exteriores</li>
+            <li data-name="jupiter"><button onclick="selectObject('jupiter')"><span class="celestial-bullet bullet-planet"></span>Júpiter</button></li>
+            <li data-name="saturno"><button onclick="selectObject('saturno')"><span class="celestial-bullet bullet-planet"></span>Saturno</button></li>
+            <li data-name="urano"><button onclick="selectObject('urano')"><span class="celestial-bullet bullet-planet"></span>Urano</button></li>
+
+            <li class="menu-section" data-section="menores">Cuerpos Menores y Estructuras</li>
+            <li data-name="luna"><button onclick="selectObject('luna')"><span class="celestial-bullet"></span>La Luna</button></li>
+            <li data-name="cometa halley"><button onclick="selectObject('cometa')"><span class="celestial-bullet bullet-minor"></span>Cometa Halley</button></li>
+            <li data-name="cinturon de asteroides"><button onclick="selectObject('asteroides')"><span class="celestial-bullet bullet-minor"></span>Cinturón de Asteroides</button></li>
+            <li data-name="nebulosa de orion"><button onclick="selectObject('nebulosa')"><span class="celestial-bullet bullet-star"></span>Nebulosa de Orión</button></li>
+            <li id="search-empty" class="search-empty" style="display: none;">No se encontraron cuerpos celestes</li>
+        </ul>
+    </nav>
+
+    <!-- MENÚ LATERAL DERECHO: CONTROLES DE SIMULACIÓN Y CÁMARA -->
+    <aside class="control-panel" id="control-panel" aria-label="Ajustes de simulación">
+        <button class="control-toggle" id="control-toggle" onclick="toggleControlPanel()" title="Ajustes de Simulación" aria-label="Abrir o cerrar ajustes de simulación">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+        </button>
+
+        <div class="control-header">
+            <h4>SIMULADOR</h4>
+            <button class="sidebar-close-btn" onclick="toggleControlPanel()" title="Cerrar ajustes" aria-label="Cerrar ajustes">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Opción 6: Destino Aleatorio -->
+        <div class="control-group">
+            <button class="ctrl-btn random-btn" onclick="selectRandomObject()" title="Explorar un cuerpo celeste aleatorio">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"></circle>
+                    <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"></circle>
+                    <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+                    <circle cx="8.5" cy="15.5" r="1.5" fill="currentColor"></circle>
+                    <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"></circle>
+                </svg>
+                <span>Destino Aleatorio</span>
+            </button>
+        </div>
+        
+        <div class="control-group">
+            <label class="control-label">Estado Orbital</label>
+            <button id="btn-pause" class="ctrl-btn" onclick="togglePause()">
+                <svg id="pause-icon" class="svg-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16"></rect>
+                    <rect x="14" y="4" width="4" height="16"></rect>
+                </svg>
+                <span id="pause-text">Pausar Órbitas</span>
+            </button>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Velocidad Temporal</label>
+            <div class="speed-selector">
+                <button class="speed-btn" onclick="setSpeed(0.5, this)">0.5x</button>
+                <button class="speed-btn active" onclick="setSpeed(1, this)">1x</button>
+                <button class="speed-btn" onclick="setSpeed(3, this)">3x</button>
+                <button class="speed-btn" onclick="setSpeed(8, this)">8x</button>
+                <button class="speed-btn" onclick="setSpeed(15, this)">15x</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Cámara & Perspectiva</label>
+            <div class="camera-selector">
+                <button class="cam-btn active" onclick="setCamera('3d', this)">3D Cósmica</button>
+                <button class="cam-btn" onclick="setCamera('2d', this)">Cenital 2D</button>
+                <button class="cam-btn" onclick="setCamera('iso', this)">Isométrica</button>
+                <button class="cam-btn" onclick="setCamera('front', this)">Frontal</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Zoom & Navegación</label>
+            <div class="zoom-controls">
+                <button onclick="adjustZoom(0.15)">Zoom +</button>
+                <button onclick="adjustZoom(-0.15)">Zoom -</button>
+                <button onclick="resetCameraView()">Reiniciar</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Capas y Gráficos</label>
+            <div class="toggle-option">
+                <span>Líneas de Órbita</span>
+                <input type="checkbox" id="toggle-orbits" checked onchange="toggleOrbitLines(this.checked)">
+            </div>
+            <div class="toggle-option">
+                <span>Estrellas Fugaces</span>
+                <input type="checkbox" id="toggle-meteors" checked onchange="toggleMeteors(this.checked)">
+            </div>
+            <div class="toggle-option">
+                <span>Parallax con Ratón</span>
+                <input type="checkbox" id="toggle-parallax" checked onchange="toggleParallax(this.checked)">
+            </div>
+        </div>
+    </aside>
+
+    <!-- ESCENARIO PRINCIPAL 3D (SISTEMA SOLAR CON TEXTURAS ANIMADAS) -->
+    <main class="space-stage" id="space-stage">
+        <div class="solar-system" id="solar-system">
+            <!-- Sol Esférico Radiante Animado -->
+            <div class="sun sphere3d" onclick="selectObject('sol')" 
+                 data-tooltip-name="El Sol" data-tooltip-type="Estrella G2V (Centro del Sistema)"
+                 style="background-image: url('https://assets.science.nasa.gov/content/dam/science/cds/ciencia/sistema-solar/2025/5-2-2024_2000_to_5-3-2024_1034_171-131.2024-05-03_07_24_21.gif');"></div>
+            
+            <!-- Órbita 1: Mercurio Animado -->
+            <div class="orbit mercury-orbit">
+                <div class="planet mercury sphere3d" onclick="stopPropagation(event); selectObject('mercurio')"
+                     data-tooltip-name="Mercurio" data-tooltip-type="Planeta Rocoso (0.39 UA)"
+                     style="background-image: url('https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbHdidDM0b3h6ZnBkeDl6Mm92bmt2andlanFhMG43eWJma3BsNTE1OSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/l0HlO4V8iCRME3i0g/giphy.gif');"></div>
+            </div>
+
+            <!-- Órbita 2: Venus Animado -->
+            <div class="orbit venus-orbit">
+                <div class="planet venus sphere3d" onclick="stopPropagation(event); selectObject('venus')"
+                     data-tooltip-name="Venus" data-tooltip-type="Planeta Rocoso (0.72 UA)"
+                     style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/0/0e/Venus_Rotation_Movie.gif');"></div>
+            </div>
+
+            <!-- Órbita 3: Tierra y Luna Animadas -->
+            <div class="orbit earth-orbit">
+                <div class="planet earth sphere3d" onclick="stopPropagation(event); selectObject('tierra')"
+                     data-tooltip-name="La Tierra" data-tooltip-type="Planeta Habitable (1.00 UA)"
+                     style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/EpicEarth-Globespin%282016May29%29.gif/960px-EpicEarth-Globespin%282016May29%29.gif');">
+                    <!-- Órbita y Satélite Lunar Activo Animado -->
+                    <div class="moon-orbit">
+                        <div class="moon sphere3d" onclick="stopPropagation(event); selectObject('luna')"
+                             data-tooltip-name="La Luna" data-tooltip-type="Satélite Natural Terrestre"
+                             style="background-image: url('https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExaGdpMmxjcXJ3dGtsaXVlanY2MTlxZTFpa2ZndDI3OGF0ZXI5ZHY3ayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/i1iA5wwEuRQNq/giphy.gif');"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Órbita 4: Marte Animado -->
+            <div class="orbit mars-orbit">
+                <div class="planet mars sphere3d" onclick="stopPropagation(event); selectObject('marte')"
+                     data-tooltip-name="Marte" data-tooltip-type="Planeta Rojo (1.52 UA)"
+                     style="background-image: url('https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZWU0eWswYm5hOWUxdmlucWI1Z2g4OTVrcDU1Ym1zaTU5OTE4eHBsOCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/J2WSNk9IQlxJ0S37wb/giphy.gif');"></div>
+            </div>
+
+            <!-- Cinturón de Asteroides Animado -->
+            <div class="orbit asteroid-belt-orbit" onclick="stopPropagation(event); selectObject('asteroides')"
+                 data-tooltip-name="Cinturón de Asteroides" data-tooltip-type="Escombros Protoplanetarios (2.2 - 3.2 UA)">
+                <div class="asteroid-belt"></div>
+            </div>
+
+            <!-- Órbita 5: Júpiter Animado --> 
+            <div class="orbit jupiter-orbit">
+                <div class="planet jupiter sphere3d" onclick="stopPropagation(event); selectObject('jupiter')"
+                     data-tooltip-name="Júpiter" data-tooltip-type="Gigante Gaseoso (5.20 UA)"
+                     style="background-image: url('https://media3.giphy.com/media/v1.Y2lkPTZjMDliOTUyMDVlbGx4NGFiOTd1YTRwY3VrM3hqY3F5NXNyNmlzYWN0bHRyMTY4bSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/e6l0YRVArTH8I/source.gif');"></div>
+            </div>
+
+            <!-- Órbita 6: Saturno Animado con Anillos -->
+            <div class="orbit saturn-orbit">
+                <div class="planet saturn sphere3d" onclick="stopPropagation(event); selectObject('saturno')"
+                     data-tooltip-name="Saturno" data-tooltip-type="Gigante Anillado (9.58 UA)"
+                     style="background-image: url('https://media.giphy.com/media/mFqPsiBhLZ0wo/giphy.gif');">
+                    <div class="saturn-ring"></div>
+                </div>
+            </div>
+
+            <!-- Órbita 7: Urano con Anillos Inclinados -->
+            <div class="orbit urano-orbit">
+                <div class="planet urano sphere3d" onclick="stopPropagation(event); selectObject('urano')"
+                     data-tooltip-name="Urano" data-tooltip-type="Gigante de Hielo (19.2 UA)"
+                     style="background-image: url('https://images-assets.nasa.gov/image/PIA18182/PIA18182~orig.jpg');">
+                    <div class="urano-ring"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- INTERFAZ DE ZOOM E INFORMACIÓN (MODAL INTERACTIVO CON PESTAÑAS) -->
+    <div class="zoom-overlay" id="zoom-overlay" role="dialog" aria-modal="true" aria-labelledby="info-title">
+        <button class="back-btn" onclick="closeZoom()" aria-label="Volver al mapa estelar">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Volver al Mapa Estelar</span>
+        </button>
+        
+        <div class="interactive-viewer">
+            <!-- Visor de Imágenes 3D Rotativo -->
+            <div class="image-viewer-3d" id="image-viewer-3d" onclick="rotateImage()">
+                <img id="current-cosmic-img" src="" alt="Cuerpo Celeste">
+                <div class="rotation-hint" id="rotation-hint">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <polyline points="1 20 1 14 7 14"></polyline>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    </svg>
+                    <span>Clic en la imagen para alternar perspectiva</span>
+                </div>
+            </div>
+
+            <!-- Cuadro de texto interactivo con pestañas -->
+            <section class="glass-info-panel">
+                <h2 id="info-title">Objeto</h2>
+                <div class="badge" id="info-type">Categoría</div>
+
+                <div class="panel-tabs">
+                    <button class="tab-btn active" onclick="switchTab('general', this)">Visión General</button>
+                    <button class="tab-btn" onclick="switchTab('physics', this)">Astrofísica</button>
+                    <button class="tab-btn" onclick="switchTab('exploration', this)">Curiosidades</button>
+                </div>
+
+                <!-- Pestaña 1: General -->
+                <div class="tab-content active" id="tab-general">
+                    <p id="info-text">Información detallada...</p>
+                    <div class="object-data">
+                        <div><strong>Distancia:</strong> <br><span id="data-dist">-</span></div>
+                        <div><strong>Temperatura:</strong> <br><span id="data-temp">-</span></div>
+                    </div>
+                </div>
+
+                <!-- Pestaña 2: Astrofísica -->
+                <div class="tab-content" id="tab-physics">
+                    <div class="object-data">
+                        <div><strong>Masa:</strong> <br><span id="data-mass">-</span></div>
+                        <div><strong>Diámetro:</strong> <br><span id="data-diameter">-</span></div>
+                        <div><strong>Gravedad:</strong> <br><span id="data-gravity">-</span></div>
+                        <div><strong>Período Orbital:</strong> <br><span id="data-period">-</span></div>
+                    </div>
+                </div>
+
+                <!-- Pestaña 3: Exploración -->
+                <div class="tab-content" id="tab-exploration">
+                    <p id="info-curiosity" style="margin-top: 10px; font-style: italic;">Datos de exploración...</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+</body>
+</html>

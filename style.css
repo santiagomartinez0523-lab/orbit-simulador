@@ -1,0 +1,1160 @@
+/* ==========================================================================
+   CONFIGURACIONES BÁSICAS, TIPOGRAFÍA & VARIABLES GLOBALES
+   ========================================================================== */
+:root {
+    --orbit-speed-multiplier: 1;
+    --cam-x: 60deg;
+    --cam-z: -12deg;
+    --mouse-x: 0deg;
+    --mouse-y: 0deg;
+    --zoom-level: 1;
+    --base-scale: 1;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+body {
+    background-color: #030308;
+    color: #ffffff;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+}
+
+/* Tipografía de Encabezados y HUD */
+h1, h2, h3, h4, .badge, .sidebar-header, .control-header, .tooltip-header, .tab-btn {
+    font-family: 'Orbitron', 'Inter', sans-serif;
+    letter-spacing: 1px;
+}
+
+/* ==========================================================================
+   ICONOS SVG MINIMALISTAS
+   ========================================================================== */
+.svg-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.celestial-bullet {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00ffcc;
+    display: inline-block;
+    box-shadow: 0 0 6px #00ffcc;
+    flex-shrink: 0;
+    margin-right: 8px;
+}
+
+.bullet-star { background: #ffd900; box-shadow: 0 0 8px #ffd900; }
+.bullet-planet { background: #00bfff; box-shadow: 0 0 6px #00bfff; }
+.bullet-minor { background: #ff7849; box-shadow: 0 0 6px #ff7849; }
+
+/* ==========================================================================
+   CANVAS DE ESTRELLAS FUGACES & POLVO CÓSMICO (FONDO OPTIMIZADO)
+   ========================================================================== */
+#space-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    transform: translateZ(0);
+}
+
+/* ==========================================================================
+   FONDO ESTELAR (SIN DROP-SHADOW PESADO PARA RENDIMIENTO 60FPS)
+   ========================================================================== */
+.stars-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    transform: translateZ(0);
+}
+
+.stars, .stars2 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+        radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+        radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+    background-size: 550px 550px, 350px 350px, 250px 250px;
+    background-position: 0 0, 40px 60px, 130px 270px;
+    animation: atmosphericTwinkle 6s ease-in-out infinite alternate;
+    will-change: opacity;
+}
+
+.stars2 {
+    background-size: 400px 400px, 200px 200px, 600px 600px;
+    animation-duration: 3.5s;
+    animation-delay: 0.5s;
+}
+
+@keyframes atmosphericTwinkle {
+    0% { opacity: 0.25; }
+    50% { opacity: 0.5; }
+    100% { opacity: 0.8; }
+}
+
+/* ==========================================================================
+   BARRA DE BÚSQUEDA RÁPIDA
+   ========================================================================== */
+.search-container {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 150;
+    width: 36%;
+    min-width: 300px;
+    max-width: 500px;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon-wrapper {
+    position: absolute;
+    left: 16px;
+    color: #00ffcc;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+#search-bar {
+    width: 100%;
+    padding: 12px 20px 12px 42px;
+    background: rgba(10, 16, 32, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 180, 255, 0.35);
+    border-radius: 30px;
+    color: white;
+    font-size: 14px;
+    outline: none;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#search-bar:focus {
+    border-color: #00ffcc;
+    box-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
+    background: rgba(12, 20, 42, 0.95);
+}
+
+/* ==========================================================================
+   SIDEBAR IZQUIERDO: SOLO SE ABRE AL HACER CLICK (CERO MOLESTIA DE HOVER)
+   ========================================================================== */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -310px;
+    width: 310px;
+    height: 100%;
+    background: rgba(6, 10, 24, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-right: 1px solid rgba(0, 150, 255, 0.25);
+    transition: left 0.35s cubic-bezier(0.1, 0.9, 0.2, 1);
+    z-index: 200;
+    padding: 25px 18px;
+}
+
+.sidebar.open {
+    left: 0;
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.85);
+}
+
+.sidebar-toggle {
+    position: absolute;
+    right: -44px;
+    top: 90px;
+    width: 44px;
+    height: 110px;
+    background: rgba(6, 10, 24, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #00bfff;
+    padding: 10px 4px;
+    border: 1px solid rgba(0, 150, 255, 0.25);
+    border-left: none;
+    border-radius: 0 12px 12px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 5px 0 15px rgba(0, 0, 0, 0.4);
+    transition: background 0.25s, box-shadow 0.25s, color 0.25s;
+}
+
+.sidebar-toggle:hover {
+    background: rgba(0, 191, 255, 0.15);
+    color: #00ffcc;
+    box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+}
+
+.sidebar-toggle-text {
+    writing-mode: vertical-rl;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 600;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 10px;
+}
+
+.sidebar-header h3 {
+    color: #00ffcc;
+    font-size: 18px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.sidebar-close-btn {
+    background: transparent;
+    border: none;
+    color: #8da4be;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+}
+
+.sidebar-close-btn:hover {
+    color: #ffffff;
+}
+
+.sidebar-menu { 
+    list-style: none; 
+    overflow-y: auto; 
+    height: calc(100% - 70px); 
+    padding-right: 5px;
+}
+
+.sidebar-menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 204, 0.25);
+    border-radius: 2px;
+}
+
+.menu-section { 
+    font-size: 11px; 
+    color: #5f758a; 
+    margin: 18px 0 6px 4px; 
+    letter-spacing: 1.5px; 
+    text-transform: uppercase;
+    font-family: 'Orbitron', sans-serif;
+}
+
+.sidebar-menu button {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #a3b8cc;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-menu button:hover {
+    background: rgba(0, 255, 204, 0.12);
+    color: #ffffff;
+    padding-left: 15px;
+}
+
+.search-empty {
+    color: #7a93a8;
+    font-size: 12.5px;
+    text-align: center;
+    padding: 20px 10px;
+    font-style: italic;
+}
+
+/* ==========================================================================
+   MENÚ LATERAL DERECHO DESPLEGABLE: CONTROLES DE SIMULACIÓN Y CÁMARA
+   ========================================================================== */
+.control-panel {
+    position: fixed;
+    top: 0;
+    right: -280px;
+    width: 280px;
+    height: 100%;
+    background: rgba(6, 10, 24, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-left: 1px solid rgba(0, 255, 204, 0.25);
+    transition: right 0.35s cubic-bezier(0.1, 0.9, 0.2, 1);
+    z-index: 210;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+}
+
+.control-panel.open {
+    right: 0;
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.85);
+}
+
+.control-toggle {
+    position: absolute;
+    left: -44px;
+    top: 90px;
+    width: 44px;
+    height: 48px;
+    background: rgba(6, 10, 24, 0.94);
+    border: 1px solid rgba(0, 255, 204, 0.3);
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    color: #00ffcc;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.25s, box-shadow 0.25s;
+    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.4);
+}
+
+.control-toggle:hover {
+    background: rgba(0, 255, 204, 0.15);
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+}
+
+.control-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 8px;
+}
+
+.control-header h4 {
+    color: #00ffcc;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.control-label {
+    font-size: 11px;
+    color: #7a93a8;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+}
+
+/* Botones de Acción HUD */
+.ctrl-btn {
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(15, 25, 45, 0.8);
+    border: 1px solid rgba(0, 180, 255, 0.3);
+    color: #ffffff;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+}
+
+.ctrl-btn:hover {
+    background: rgba(0, 255, 204, 0.15);
+    border-color: #00ffcc;
+    color: #00ffcc;
+}
+
+.ctrl-btn.paused {
+    background: rgba(255, 60, 90, 0.2);
+    border-color: #ff3c5a;
+    color: #ff6e85;
+}
+
+.random-btn {
+    background: rgba(0, 150, 255, 0.18);
+    border-color: rgba(0, 255, 204, 0.4);
+    color: #00ffcc;
+}
+
+.random-btn:hover {
+    background: rgba(0, 255, 204, 0.25);
+    box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+}
+
+/* Selector de Velocidades */
+.speed-selector {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+}
+
+.speed-btn {
+    padding: 7px 0;
+    background: rgba(15, 25, 45, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #8da4be;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.speed-btn:hover {
+    color: #ffffff;
+    border-color: rgba(0, 255, 204, 0.4);
+}
+
+.speed-btn.active {
+    background: rgba(0, 255, 204, 0.2);
+    border-color: #00ffcc;
+    color: #00ffcc;
+    font-weight: bold;
+}
+
+/* Selector de Cámaras */
+.camera-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.cam-btn {
+    padding: 8px 6px;
+    background: rgba(15, 25, 45, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #9cb1c9;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.cam-btn:hover {
+    color: #ffffff;
+    border-color: rgba(0, 255, 204, 0.4);
+}
+
+.cam-btn.active {
+    background: rgba(0, 180, 255, 0.2);
+    border-color: #00bfff;
+    color: #ffffff;
+    font-weight: bold;
+    box-shadow: 0 0 10px rgba(0, 180, 255, 0.3);
+}
+
+/* Controles de Zoom & Reinicio */
+.zoom-controls {
+    display: flex;
+    gap: 6px;
+}
+
+.zoom-controls button {
+    flex: 1;
+    padding: 6px 0;
+    background: rgba(15, 25, 45, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #9cb1c9;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.zoom-controls button:hover {
+    border-color: #00ffcc;
+    color: #ffffff;
+}
+
+/* Interruptores de Capas */
+.toggle-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #b0c5da;
+    padding: 3px 0;
+}
+
+.toggle-option input[type="checkbox"] {
+    accent-color: #00ffcc;
+    cursor: pointer;
+    width: 15px;
+    height: 15px;
+}
+
+/* ==========================================================================
+   ESCENARIO ESPACIAL 3D (ORBIT CONTROLS, ZOOM & DRAG)
+   ========================================================================== */
+.space-stage {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1200px;
+    perspective-origin: 50% 50%;
+    transition: transform 1.2s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 0.8s ease;
+    z-index: 5;
+    position: relative;
+    transform: translateZ(0);
+    cursor: grab;
+    touch-action: none;
+}
+
+.space-stage:active {
+    cursor: grabbing;
+}
+
+.space-stage.zoomed {
+    transform: scale(2.2) rotate(-10deg);
+    opacity: 0.1;
+    pointer-events: none;
+}
+
+/* Contenedor del Sistema Solar con Perspectiva Parametrizable Dinámica */
+.solar-system {
+    position: relative;
+    width: 840px;
+    height: 840px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform-style: preserve-3d;
+    transform: scale(calc(var(--zoom-level, 1) * var(--base-scale, 1)))
+               rotateX(calc(var(--cam-x, 60deg) + var(--mouse-y, 0deg))) 
+               rotateZ(calc(var(--cam-z, -12deg) + var(--mouse-x, 0deg)));
+    transition: transform 0.1s ease-out;
+    will-change: transform;
+}
+
+.solar-system.smooth-transition {
+    transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+}
+
+/* Pausar todas las animaciones orbitales limpiamente */
+.orbits-paused .orbit,
+.orbits-paused .moon-orbit {
+    animation-play-state: paused !important;
+}
+
+/* Ocultar líneas orbitales */
+.hide-orbits .orbit {
+    border-color: transparent !important;
+}
+.hide-orbits .asteroid-belt {
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* ==========================================================================
+   ESFERAS PLANETARIAS CON TEXTURAS ANIMADAS Y RELIEVE 3D
+   ========================================================================== */
+.sphere3d {
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    box-shadow: inset -4px -4px 10px rgba(0,0,0,0.85), 0 0 12px rgba(255,255,255,0.15);
+    cursor: pointer;
+    transform-style: preserve-3d;
+}
+
+/* Sol Esférico Radiante (Siempre orientado a la cámara) */
+.sun {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    background-color: #ff9900;
+    box-shadow: inset 0 0 25px #ffd900, 0 0 45px rgba(255, 140, 0, 0.9), 0 0 90px rgba(255, 80, 0, 0.45);
+    z-index: 25;
+    cursor: pointer;
+    transform: translate(-50%, -50%) rotateZ(calc(-1 * var(--cam-z, -12deg))) rotateX(calc(-1 * var(--cam-x, 60deg)));
+    transition: transform 0.4s ease-out, box-shadow 0.3s ease;
+}
+
+.sun:hover {
+    transform: translate(-50%, -50%) rotateZ(calc(-1 * var(--cam-z, -12deg))) rotateX(calc(-1 * var(--cam-x, 60deg))) scale(1.12);
+    box-shadow: inset 0 0 30px #ffffff, 0 0 65px rgba(255, 180, 0, 1), 0 0 120px rgba(255, 100, 0, 0.6);
+}
+
+/* Órbitas Concéntricas Tridimensionales */
+.orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border: 1px dashed rgba(0, 180, 255, 0.18);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transform-style: preserve-3d;
+    transition: border-color 0.3s ease;
+}
+
+/* Planetas posicionados sobre su órbita */
+.planet { 
+    position: absolute; 
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    transition: transform 0.25s ease, filter 0.25s ease;
+    transform-style: preserve-3d;
+}
+
+.planet:hover {
+    transform: translate(-50%, -50%) scale(1.4);
+    filter: drop-shadow(0 0 14px #00ffcc);
+    z-index: 60;
+}
+
+/* Dimensiones, velocidades y estilos de cada planeta con textura animada */
+.mercury-orbit { 
+    width: 140px; 
+    height: 140px; 
+    animation: orbitSpin calc(7s / var(--orbit-speed-multiplier, 1)) linear infinite; 
+}
+.mercury { 
+    width: 18px; 
+    height: 18px; 
+    background-color: #8c827a;
+    box-shadow: inset -3px -3px 6px rgba(0,0,0,0.85), 0 0 8px rgba(200, 180, 150, 0.4); 
+    z-index: 10; 
+}
+
+.venus-orbit { 
+    width: 210px; 
+    height: 210px; 
+    animation: orbitSpin calc(14s / var(--orbit-speed-multiplier, 1)) linear infinite; 
+}
+.venus { 
+    width: 24px; 
+    height: 24px; 
+    background-color: #d47a24;
+    box-shadow: inset -4px -4px 8px rgba(0,0,0,0.85), 0 0 10px rgba(255, 180, 60, 0.4); 
+    z-index: 10; 
+}
+
+.earth-orbit { 
+    width: 290px; 
+    height: 290px; 
+    animation: orbitSpin calc(22s / var(--orbit-speed-multiplier, 1)) linear infinite; 
+}
+.earth { 
+    width: 28px; 
+    height: 28px; 
+    background-color: #0c356a;
+    box-shadow: inset -4px -4px 8px rgba(0,0,0,0.88), 0 0 14px rgba(0, 180, 255, 0.5); 
+    z-index: 10; 
+}
+
+/* Órbita y Satélite Lunar con Textura Animada */
+.moon-orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 52px;
+    height: 52px;
+    border: 1px dashed rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: orbitSpin calc(3.5s / var(--orbit-speed-multiplier, 1)) linear infinite;
+    pointer-events: none;
+}
+
+.moon {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    background-color: #aaaaaa;
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.85), 0 0 6px rgba(255, 255, 255, 0.75);
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    z-index: 15;
+}
+
+.moon:hover {
+    transform: translate(-50%, -50%) scale(1.6);
+    box-shadow: 0 0 10px #00ffcc;
+}
+
+.mars-orbit { 
+    width: 380px; 
+    height: 380px; 
+    animation: orbitSpin calc(32s / var(--orbit-speed-multiplier, 1)) linear infinite; 
+}
+.mars { 
+    width: 22px; 
+    height: 22px; 
+    background-color: #b83216;
+    box-shadow: inset -3px -3px 7px rgba(0,0,0,0.85), 0 0 10px rgba(255, 80, 40, 0.45); 
+    z-index: 10; 
+}
+
+/* Cinturón de Asteroides */
+.asteroid-belt-orbit {
+    width: 460px;
+    height: 460px;
+    border: none;
+    cursor: pointer;
+    pointer-events: auto;
+    animation: orbitSpin calc(42s / var(--orbit-speed-multiplier, 1)) linear infinite;
+    z-index: 8;
+}
+
+.asteroid-belt {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 12px dotted rgba(175, 160, 140, 0.35);
+    box-shadow: 
+        0 0 15px rgba(180, 160, 130, 0.15),
+        inset 0 0 15px rgba(180, 160, 130, 0.15);
+    transition: border-color 0.3s ease, filter 0.3s ease;
+}
+
+.asteroid-belt-orbit:hover .asteroid-belt {
+    border-color: rgba(0, 255, 204, 0.7);
+    filter: drop-shadow(0 0 8px #00ffcc);
+}
+
+.jupiter-orbit { 
+    width: 560px; 
+    height: 560px; 
+    animation: orbitSpin calc(56s / var(--orbit-speed-multiplier, 1)) linear infinite; 
+}
+.jupiter { 
+    width: 48px; 
+    height: 48px; 
+    background-color: #8c5328;
+    box-shadow: inset -7px -7px 14px rgba(0,0,0,0.88), 0 0 16px rgba(212, 163, 115, 0.45); 
+    z-index: 10; 
+}
+
+.saturn-orbit { 
+    width: 710px; 
+    height: 710px; 
+    animation: orbitSpin calc(82s / var(--orbit-speed-multiplier, 1)) linear infinite; 
+}
+.saturn { 
+    width: 38px; 
+    height: 38px; 
+    background-color: #b59458;
+    box-shadow: inset -5px -5px 11px rgba(0,0,0,0.88), 0 0 14px rgba(238, 215, 161, 0.45); 
+    z-index: 10; 
+}
+
+
+.urano-orbit { 
+    width: 840px; 
+    height: 840px; 
+    animation: orbitSpin calc(115s / var(--orbit-speed-multiplier, 1)) linear infinite; 
+}
+.urano { 
+    width: 32px; 
+    height: 32px; 
+    background-color: #7de3f4;
+    box-shadow: inset -4px -4px 10px rgba(0,0,0,0.85), 0 0 14px rgba(125, 227, 244, 0.5); 
+    z-index: 10; 
+}
+
+
+/* Anillos de Saturno */
+.saturn-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 82px;
+    height: 24px;
+    border: 4px solid rgba(220, 195, 150, 0.85);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotate(-25deg);
+    pointer-events: none;
+    box-shadow: 0 0 10px rgba(238, 215, 161, 0.4);
+}
+
+/* Anillos Inclinados de Urano */
+.urano-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 58px;
+    height: 15px;
+    border: 2px solid rgba(175, 238, 255, 0.55);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotate(75deg);
+    pointer-events: none;
+    box-shadow: 0 0 8px rgba(125, 227, 244, 0.35);
+}
+
+@keyframes orbitSpin {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ==========================================================================
+   TOOLTIP HOLOGRÁFICO AL PASAR EL RATÓN (HOVER HUD)
+   ========================================================================== */
+.planet-tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 300;
+    background: rgba(8, 14, 30, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 255, 204, 0.4);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+    border-radius: 12px;
+    padding: 10px 16px;
+    opacity: 0;
+    transform: translate(-50%, -125%) scale(0.9);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+}
+
+.planet-tooltip.visible {
+    opacity: 1;
+    transform: translate(-50%, -125%) scale(1);
+}
+
+.tooltip-header {
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.tooltip-sub {
+    color: #00ffcc;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 2px 0 5px 0;
+}
+
+.tooltip-hint {
+    color: #7e9bb6;
+    font-size: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 4px;
+}
+
+/* ==========================================================================
+   CAPA INTERACTIVA DE ZOOM CINEMATOGRÁFICO CON PESTAÑAS
+   ========================================================================== */
+.zoom-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 260;
+    background: rgba(2, 4, 10, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    padding: 30px;
+}
+
+.zoom-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.back-btn {
+    position: absolute;
+    top: 25px;
+    left: 30px;
+    background: rgba(10, 20, 40, 0.85);
+    border: 1px solid rgba(0, 255, 204, 0.4);
+    color: #00ffcc;
+    padding: 10px 22px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+    z-index: 270;
+}
+
+.back-btn:hover { 
+    background: #00ffcc; 
+    color: #030712;
+    box-shadow: 0 0 20px rgba(0, 255, 204, 0.6);
+}
+
+.interactive-viewer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 45px;
+    max-width: 1100px;
+    width: 100%;
+}
+
+/* VISOR DE IMÁGENES ROTATIVO 3D */
+.image-viewer-3d {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.image-viewer-3d.single-image {
+    cursor: default;
+}
+
+.image-viewer-3d img {
+    width: 350px;
+    height: 350px;
+    object-fit: cover;
+    border-radius: 50%;
+    box-shadow: inset -20px -20px 50px rgba(0, 0, 0, 0.9), 0 0 50px rgba(0, 191, 255, 0.4);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    background-color: #050814;
+}
+
+.rotation-hint {
+    margin-top: 15px;
+    font-size: 12px;
+    color: #00ffcc;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* PANEL DE INFORMACIÓN CON PESTAÑAS */
+.glass-info-panel {
+    flex: 1.1;
+    background: rgba(10, 18, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 22px;
+    padding: 32px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.glass-info-panel h2 {
+    font-size: 30px;
+    color: #ffffff;
+    margin-bottom: 4px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(0, 255, 204, 0.15);
+    color: #00ffcc;
+    border: 1px solid rgba(0, 255, 204, 0.3);
+    border-radius: 12px;
+    font-size: 11px;
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+/* Pestañas del Panel */
+.panel-tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 18px;
+    padding-bottom: 4px;
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    color: #8da4be;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.tab-btn:hover {
+    color: #ffffff;
+}
+
+.tab-btn.active {
+    color: #00ffcc;
+    background: rgba(0, 255, 204, 0.12);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.glass-info-panel p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #d1dbe5;
+    margin-bottom: 20px;
+}
+
+.object-data {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 16px;
+    font-size: 13px;
+}
+
+.object-data strong { 
+    color: #00bfff; 
+}
+
+/* ==========================================================================
+   MEDIA QUERIES (RESPONSIVE)
+   ========================================================================== */
+@media (max-width: 900px) {
+    :root {
+        --base-scale: 0.62;
+    }
+
+    .zoom-overlay {
+        padding: 76px 20px 24px;
+    }
+
+    .back-btn {
+        top: 16px;
+        left: 16px;
+        padding: 8px 16px;
+        font-size: 12.5px;
+    }
+
+    .interactive-viewer {
+        flex-direction: column;
+        gap: 20px;
+        overflow-y: auto;
+        max-height: 100%;
+    }
+    
+    .image-viewer-3d img {
+        width: 220px;
+        height: 220px;
+    }
+    
+    .glass-info-panel {
+        padding: 22px;
+        width: 100%;
+    }
+    
+    .control-panel {
+        width: 250px;
+        right: -250px;
+    }
+
+    .control-panel.open {
+        right: 0;
+    }
+}
+
+@media (max-width: 540px) {
+    :root {
+        --base-scale: 0.42;
+    }
+
+    .search-container {
+        width: calc(100% - 32px);
+        min-width: 0;
+        top: 14px;
+    }
+
+    .sidebar {
+        width: 260px;
+        left: -260px;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .image-viewer-3d img {
+        width: 180px;
+        height: 180px;
+    }
+
+    .glass-info-panel h2 {
+        font-size: 24px;
+    }
+}
