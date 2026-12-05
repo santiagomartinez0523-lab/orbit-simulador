@@ -30,6 +30,9 @@
     <!-- LIENZO DE ESPACIO PROFUNDO: ESTRELLAS CON RESPLANDOR, PARALLAX Y METEOROS -->
     <canvas id="space-canvas"></canvas>
 
+    <!-- LIENZO HOLOGRÁFICO PARA MEDIDOR DE DISTANCIAS (SOLO ACTIVO AL MEDIR) -->
+    <canvas id="measure-canvas"></canvas>
+
     <!-- TOOLTIP HOLOGRÁFICO FLOTANTE -->
     <div id="planet-tooltip" class="planet-tooltip">
         <div class="tooltip-header" id="tooltip-name">La Tierra</div>
@@ -65,6 +68,24 @@
             </svg>
         </button>
         <button class="icon-chip-btn danger" onclick="stopFollow()" title="Dejar de seguir" aria-label="Dejar de seguir">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+    </div>
+
+    <!-- BANNER COMPACTO DEL MEDIDOR DE DISTANCIA Y TIEMPO-LUZ -->
+    <div class="measure-banner" id="measure-banner" aria-live="polite">
+        <svg class="svg-icon measure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
+            <path d="m14.5 12.5 2-2"></path>
+            <path d="m11.5 9.5 2-2"></path>
+            <path d="m8.5 6.5 2-2"></path>
+            <path d="m17.5 15.5 2-2"></path>
+        </svg>
+        <span id="measure-readout">Toca 2 cuerpos en el mapa</span>
+        <button class="icon-chip-btn danger" onclick="toggleMeasureMode(false)" title="Salir del medidor" aria-label="Salir del medidor">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -112,6 +133,10 @@
             <li data-name="urano"><button onclick="selectObject('urano')"><img class="menu-thumb" src="assets/orbit/urano.webp" alt=""><span>Urano</span></button></li>
             <li data-name="neptuno"><button onclick="selectObject('neptuno')"><img class="menu-thumb" src="assets/orbit/neptuno.webp" alt=""><span>Neptuno</span></button></li>
 
+            <li class="menu-section" data-section="misiones">Misiones</li>
+            <li data-name="iss estacion espacial internacional"><button onclick="selectObject('iss')"><span class="menu-dot dot-iss"></span><span>Estación Espacial (ISS)</span></button></li>
+            <li data-name="voyager 1 sonda interestelar"><button onclick="selectObject('voyager')"><span class="menu-dot dot-voyager"></span><span>Voyager 1</span></button></li>
+
             <li class="menu-section" data-section="menores">Otros</li>
             <li data-name="pluton planeta enano kuiper"><button onclick="selectObject('pluton')"><img class="menu-thumb" src="assets/orbit/pluton.webp" alt=""><span>Plutón</span></button></li>
             <li data-name="luna satelite"><button onclick="selectObject('luna')"><img class="menu-thumb" src="assets/orbit/luna.webp" alt=""><span>La Luna</span></button></li>
@@ -122,11 +147,21 @@
         </ul>
     </nav>
 
-    <!-- RELOJ ORBITAL CON FECHA REAL (CLIC PARA VOLVER A HOY) -->
-    <button class="sim-clock" id="sim-clock" onclick="syncRealPositions(true)" title="Fecha simulada (clic para sincronizar con hoy)">
-        <span class="sim-clock-dot"></span>
-        <span id="sim-clock-text">Hoy</span>
-    </button>
+    <!-- RELOJ ORBITAL + SELECTOR DE FECHA (VIAJE EN EL TIEMPO) -->
+    <div class="clock-wrapper" id="clock-wrapper">
+        <div class="date-popover" id="date-popover" aria-label="Viaje en el tiempo">
+            <input type="date" id="date-picker" aria-label="Elegir fecha" onchange="jumpToDate(this.value)">
+            <div class="date-presets">
+                <button onclick="jumpToDate('1969-07-20')" title="Llegada del Apolo 11 a la Luna">1969</button>
+                <button class="preset-today" onclick="syncRealPositions(true)" title="Volver a la fecha real de hoy">Hoy</button>
+                <button onclick="jumpToDate('2061-07-28')" title="Próximo perihelio del Cometa Halley">2061</button>
+            </div>
+        </div>
+        <button class="sim-clock" id="sim-clock" onclick="toggleDatePopover()" title="Viajar a cualquier fecha">
+            <span class="sim-clock-dot"></span>
+            <span id="sim-clock-text">Hoy</span>
+        </button>
+    </div>
 
     <!-- BOTÓN SUTIL PARA RESTAURAR HUD EN MODO SOLO COSMOS -->
     <button class="zen-restore-btn" id="zen-restore-btn" onclick="toggleZenMode()" title="Mostrar controles (H)" aria-label="Mostrar interfaz">
@@ -254,6 +289,17 @@
 
             <span class="dock-divider"></span>
 
+            <!-- Medidor de distancia y tiempo-luz -->
+            <button class="dock-btn" id="btn-measure" onclick="toggleMeasureMode()" title="Medir distancia y tiempo-luz (M)" aria-label="Medir distancia entre cuerpos">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
+                    <path d="m14.5 12.5 2-2"></path>
+                    <path d="m11.5 9.5 2-2"></path>
+                    <path d="m8.5 6.5 2-2"></path>
+                    <path d="m17.5 15.5 2-2"></path>
+                </svg>
+            </button>
+
             <!-- Destino Aleatorio -->
             <button class="dock-btn dock-accent-btn" onclick="selectRandomObject()" title="Destino aleatorio" aria-label="Explorar destino aleatorio">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -341,7 +387,7 @@
                     </div>
                 </div>
 
-                <!-- Órbita 3: Tierra y Luna -->
+                <!-- Órbita 3: Tierra, ISS y Luna -->
                 <div class="orbit earth-orbit" data-orbit="tierra">
                     <div class="planet-anchor earth-anchor" data-body="tierra">
                         <div class="planet-billboard">
@@ -351,6 +397,15 @@
                                 <span class="planet-shade"></span>
                             </div>
                             <span class="planet-label">Tierra</span>
+                        </div>
+                        <!-- Estación Espacial Internacional (ISS) -->
+                        <div class="iss-orbit">
+                            <div class="planet-anchor iss-anchor" data-body="iss">
+                                <div class="planet-billboard">
+                                    <div class="iss-craft" onclick="stopPropagation(event); selectObject('iss')"
+                                         data-tooltip-name="Estación Espacial (ISS)" data-tooltip-type="408 km · Órbita Terrestre Baja"></div>
+                                </div>
+                            </div>
                         </div>
                         <div class="moon-orbit">
                             <div class="planet-anchor moon-anchor" data-body="luna">
@@ -483,6 +538,18 @@
                         <div class="halley-head" onclick="stopPropagation(event); selectObject('cometa')"
                              data-tooltip-name="Cometa 1P/Halley" data-tooltip-type="Cometa Periódico (76 años)"></div>
                         <span class="planet-label label-halley">Halley</span>
+                    </div>
+                </div>
+
+                <!-- Sonda Voyager 1 (Espacio Interestelar más allá de Plutón) -->
+                <div class="voyager-vector" aria-hidden="true"></div>
+                <div class="voyager-anchor" id="voyager-anchor" data-body="voyager">
+                    <div class="planet-billboard">
+                        <div class="voyager-craft" onclick="stopPropagation(event); selectObject('voyager')"
+                             data-tooltip-name="Voyager 1" data-tooltip-type="Espacio Interestelar (~166 UA)">
+                            <span class="voyager-ping"></span>
+                        </div>
+                        <span class="planet-label label-voyager">Voyager 1</span>
                     </div>
                 </div>
             </div>

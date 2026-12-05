@@ -55,6 +55,15 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
     transform: translateZ(0);
 }
 
+#measure-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 60;
+    pointer-events: none;
+}
+
 /* ==========================================================================
    BARRA DE BÚSQUEDA COMPACTA Y BOTÓN DE CATÁLOGO
    ========================================================================== */
@@ -236,6 +245,56 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
     border-color: #ff3c5a;
 }
 
+/* Banner del medidor holográfico de distancia y tiempo-luz */
+.measure-banner {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    z-index: 148;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px 7px 14px;
+    background: rgba(6, 13, 28, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 225, 255, 0.45);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 18px rgba(0, 225, 255, 0.16);
+    font-size: 12px;
+    color: #e4f3ff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    white-space: nowrap;
+}
+
+.measure-banner.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+}
+
+.measure-icon {
+    color: #00ffcc;
+    width: 15px;
+    height: 15px;
+}
+
+.measure-banner strong {
+    color: #00ffcc;
+}
+
+.measure-sep {
+    color: rgba(255, 255, 255, 0.28);
+    margin: 0 4px;
+}
+
+body.measure-mode .space-stage {
+    cursor: crosshair;
+}
+
 /* ==========================================================================
    SIDEBAR IZQUIERDO MINIMALISTA CON MINIATURAS REALES
    ========================================================================== */
@@ -374,6 +433,8 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
 .dot-comet { background: #74e0ff; box-shadow: 0 0 8px #00ccff; }
 .dot-belt { background: #c2b29b; box-shadow: 0 0 6px rgba(194, 178, 155, 0.6); }
 .dot-nebula { background: #ff5ca8; box-shadow: 0 0 8px #ff4f9a; }
+.dot-iss { background: #a8f8ff; box-shadow: 0 0 8px #00e5ff; }
+.dot-voyager { background: #ffd26a; box-shadow: 0 0 8px #ffae00; }
 
 .search-empty {
     color: #728aa3;
@@ -384,21 +445,98 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
 }
 
 /* ==========================================================================
-   RELOJ ORBITAL CON FECHA REAL Y MODO SOLO COSMOS (ZEN)
+   RELOJ ORBITAL + SELECTOR DE FECHA (VIAJE EN EL TIEMPO) Y MODO SOLO COSMOS
    ========================================================================== */
-.sim-clock {
+.clock-wrapper {
     position: fixed;
     bottom: 22px;
     left: 20px;
-    z-index: 140;
+    z-index: 165;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.date-popover {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(7, 11, 24, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(0, 255, 204, 0.28);
+    border-radius: 14px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.date-popover.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.date-popover input[type="date"] {
+    background: rgba(14, 22, 44, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    color: #eef6ff;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+.date-popover input[type="date"]:focus {
+    border-color: #00ffcc;
+}
+
+.date-presets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+}
+
+.date-presets button {
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: #b4cbe2;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.date-presets button:hover {
+    border-color: rgba(0, 255, 204, 0.5);
+    color: #ffffff;
+    background: rgba(0, 255, 204, 0.12);
+}
+
+.date-presets .preset-today {
+    color: #00ffcc;
+    border-color: rgba(0, 255, 204, 0.3);
+    background: rgba(0, 255, 204, 0.1);
+}
+
+.sim-clock {
     display: flex;
     align-items: center;
     gap: 7px;
     padding: 7px 12px;
-    background: rgba(7, 11, 22, 0.74);
+    background: rgba(7, 11, 22, 0.78);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 999px;
     font-size: 11.5px;
     font-weight: 600;
@@ -408,8 +546,9 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
     transition: border-color 0.2s ease, color 0.2s ease, opacity 0.35s ease;
 }
 
-.sim-clock:hover {
-    border-color: rgba(0, 255, 204, 0.45);
+.sim-clock:hover,
+.sim-clock.active {
+    border-color: rgba(0, 255, 204, 0.5);
     color: #00ffcc;
 }
 
@@ -460,9 +599,10 @@ body.zen-mode .zen-restore-btn:hover {
 
 body.zen-mode .search-container,
 body.zen-mode .floating-catalog-btn,
-body.zen-mode .sim-clock,
+body.zen-mode .clock-wrapper,
 body.zen-mode .dock-wrapper,
 body.zen-mode .follow-banner,
+body.zen-mode .measure-banner,
 body.zen-mode .sidebar,
 body.zen-mode .planet-label {
     opacity: 0 !important;
@@ -667,6 +807,7 @@ body.zen-mode .planet-label {
 
 .orbits-paused .orbit,
 .orbits-paused .moon-orbit,
+.orbits-paused .iss-orbit,
 .orbits-paused .mini-moon-orbit,
 .orbits-paused .planet-anchor,
 .orbits-paused .planet-shade {
@@ -681,8 +822,10 @@ body.tab-hidden * {
 
 .hide-orbits .orbit,
 .hide-orbits .moon-orbit,
+.hide-orbits .iss-orbit,
 .hide-orbits .mini-moon-orbit,
-.hide-orbits .halley-ellipse {
+.hide-orbits .halley-ellipse,
+.hide-orbits .voyager-vector {
     border-color: transparent !important;
 }
 
@@ -908,6 +1051,35 @@ body.tab-hidden * {
     width: 28px; height: 28px;
     background-color: #0c356a;
     box-shadow: 0 0 14px rgba(0, 180, 255, 0.52);
+}
+
+/* Estación Espacial Internacional (ISS) en órbita baja */
+.iss-orbit {
+    position: absolute;
+    top: 0; left: 0;
+    width: 39px; height: 39px;
+    border: 1px solid rgba(0, 235, 255, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotateX(22deg);
+    transform-style: preserve-3d;
+    animation: orbitSpin calc(1.7s / var(--orbit-speed-multiplier, 1)) linear infinite;
+    pointer-events: none;
+}
+.iss-orbit > .planet-anchor {
+    animation: counterOrbitSpin calc(1.7s / var(--orbit-speed-multiplier, 1)) linear infinite;
+}
+.iss-craft {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 8px #00f0ff, 0 0 14px rgba(0, 230, 255, 0.9);
+    cursor: pointer;
+    pointer-events: auto;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+.iss-craft:hover {
+    transform: scale(2);
 }
 
 .moon-orbit {
@@ -1216,6 +1388,63 @@ body.tab-hidden * {
 .label-halley {
     color: #9beeff;
     border-color: rgba(120, 230, 255, 0.25);
+}
+
+/* Sonda Voyager 1 en el espacio interestelar */
+.voyager-vector {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 590px; height: 0;
+    border-top: 1px dashed rgba(255, 200, 90, 0.24);
+    transform-origin: 0% 50%;
+    transform: rotateZ(-36deg);
+    pointer-events: none;
+    transition: border-color 0.3s ease;
+}
+
+.voyager-anchor {
+    position: absolute;
+    top: 132px;
+    left: 956px;
+    width: 0; height: 0;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    z-index: 32;
+}
+
+.voyager-craft {
+    position: relative;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff8d6 20%, #ffc44d 70%, #d98200 100%);
+    box-shadow: 0 0 10px #ffc44d, 0 0 22px rgba(255, 185, 50, 0.75);
+    cursor: pointer;
+    pointer-events: auto;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.voyager-craft:hover {
+    transform: scale(1.7);
+}
+
+.voyager-ping {
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 204, 90, 0.75);
+    pointer-events: none;
+    animation: voyagerBeacon 2.6s ease-out infinite;
+}
+
+@keyframes voyagerBeacon {
+    0% { transform: scale(0.7); opacity: 0.9; }
+    100% { transform: scale(3.2); opacity: 0; }
+}
+
+.label-voyager {
+    color: #ffd882;
+    border-color: rgba(255, 200, 90, 0.32);
 }
 
 @keyframes orbitSpin {
@@ -1566,11 +1795,16 @@ body.tab-hidden * {
         width: 100%;
     }
 
-    .sim-clock {
+    .clock-wrapper {
         bottom: auto;
         top: 24px;
         left: auto;
         right: 16px;
+        align-items: flex-end;
+    }
+
+    .date-popover {
+        order: 2;
     }
 }
 
@@ -1591,11 +1825,20 @@ body.tab-hidden * {
         left: 14px;
     }
 
-    .sim-clock {
+    .clock-wrapper {
         top: 20px;
         right: 12px;
+    }
+
+    .sim-clock {
         padding: 6px 9px;
         font-size: 10.5px;
+    }
+
+    .measure-banner {
+        font-size: 11px;
+        max-width: calc(100vw - 24px);
+        overflow-x: auto;
     }
 
     .control-dock {

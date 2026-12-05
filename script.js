@@ -189,6 +189,39 @@ const universeData = {
             { src: "assets/modal/pluton-photo.webp", wide: false }
         ]
     },
+    iss: {
+        title: "Estación Espacial (ISS)",
+        type: "Laboratorio Orbital (LEO)",
+        text: "El mayor laboratorio espacial jamás construido por la humanidad. Orbita la Tierra a 408 km de altitud completando 16 amaneceres y atardeceres cada día a 27,600 km/h.",
+        dist: "408 km de la Tierra",
+        temp: "-157 °C a 121 °C (Exterior)",
+        mass: "420 toneladas",
+        diameter: "109 m de envergadura",
+        gravity: "Microgravedad (~0.89g en caída libre)",
+        period: "92.9 minutos",
+        curiosity: "Ha estado habitada de forma continua desde noviembre del año 2000 por astronautas de más de 20 países realizando experimentos en microgravedad.",
+        orbitable: true,
+        images: [
+            { src: "assets/modal/iss-photo.webp", wide: true }
+        ]
+    },
+    voyager: {
+        title: "Voyager 1",
+        type: "Sonda Interestelar (NASA)",
+        text: "El objeto fabricado por el ser humano más lejano de la Tierra. Lanzada en 1977, cruzó la heliopausa en 2012 y hoy navega por el espacio interestelar enviando señales de radio que tardan más de 22 horas en llegar.",
+        dist: "~169 UA (25,300M km)",
+        temp: "-270 °C (Espacio interestelar)",
+        mass: "722 kg",
+        diameter: "3.7 m (Antena parabólica)",
+        gravity: "Sin gravedad propia",
+        period: "Trayectoria de escape (17 km/s)",
+        curiosity: "Lleva a bordo el Disco de Oro con sonidos, música y saludos en 55 idiomas de la Tierra, y en 1990 tomó la célebre fotografía 'Un Punto Azul Pálido'.",
+        orbitable: true,
+        images: [
+            { src: "assets/modal/voyager-photo.webp", wide: true },
+            { src: "assets/modal/voyager-dot.webp", wide: true }
+        ]
+    },
     agujero: {
         title: "Sagitario A*",
         type: "Agujero Negro Supermasivo",
@@ -297,12 +330,17 @@ function toggleLayersPopover() {
     btn.classList.toggle('active', isOpen);
 }
 
-// Cerrar popover al hacer clic fuera
+// Cerrar popovers al hacer clic fuera
 document.addEventListener('click', (e) => {
     const popover = document.getElementById('layers-popover');
     if (popover.classList.contains('open') && !e.target.closest('#dock-wrapper')) {
         popover.classList.remove('open');
         document.getElementById('btn-layers').classList.remove('active');
+    }
+    const datePopover = document.getElementById('date-popover');
+    if (datePopover && datePopover.classList.contains('open') && !e.target.closest('#clock-wrapper')) {
+        datePopover.classList.remove('open');
+        document.getElementById('sim-clock').classList.remove('active');
     }
 });
 
@@ -327,22 +365,24 @@ function togglePause() {
 }
 
 // =====================================================================
-// EFEMÉRIDES J2000 (POSICIONES REALES DE HOY) Y RELOJ DE FECHA REAL
+// EFEMÉRIDES J2000 (POSICIONES REALES + VIAJE EN EL TIEMPO)
 // =====================================================================
 const ephemerisJ2000 = {
-    mercurio: { dur: 7,   L0: 252.25, n: 4.09233445 },
-    venus:    { dur: 14,  L0: 181.98, n: 1.60213034 },
-    tierra:   { dur: 22,  L0: 100.46, n: 0.98560912 },
-    marte:    { dur: 32,  L0: 355.45, n: 0.52403295 },
-    jupiter:  { dur: 58,  L0: 34.40,  n: 0.08309121 },
-    saturno:  { dur: 84,  L0: 49.94,  n: 0.03345965 },
-    urano:    { dur: 118, L0: 313.23, n: 0.01173129 },
-    neptuno:  { dur: 155, L0: 304.88, n: 0.00598106 },
-    pluton:   { dur: 220, L0: 238.93, n: 0.00397526 }
+    mercurio: { dur: 7,   au: 0.387,  L0: 252.25, n: 4.09233445 },
+    venus:    { dur: 14,  au: 0.723,  L0: 181.98, n: 1.60213034 },
+    tierra:   { dur: 22,  au: 1.000,  L0: 100.46, n: 0.98560912 },
+    marte:    { dur: 32,  au: 1.524,  L0: 355.45, n: 0.52403295 },
+    jupiter:  { dur: 58,  au: 5.204,  L0: 34.40,  n: 0.08309121 },
+    saturno:  { dur: 84,  au: 9.582,  L0: 49.94,  n: 0.03345965 },
+    urano:    { dur: 118, au: 19.201, L0: 313.23, n: 0.01173129 },
+    neptuno:  { dur: 155, au: 30.047, L0: 304.88, n: 0.00598106 },
+    pluton:   { dur: 220, au: 39.482, L0: 238.93, n: 0.00397526 }
 };
 
 const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
+const HALLEY_PERIHELION_1986 = Date.UTC(1986, 1, 9);
+const HALLEY_PERIOD_DAYS = 75.32 * 365.25;
 let simDateMs = Date.now();
 let lastClockTick = performance.now();
 const clockTextEl = document.getElementById('sim-clock-text');
@@ -350,6 +390,14 @@ const clockTextEl = document.getElementById('sim-clock-text');
 function formatSimDate(ms) {
     const d = new Date(ms);
     return `${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function toIsoDate(ms) {
+    const d = new Date(ms);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
 }
 
 function applyOrbitPhasesForDate(dateMs) {
@@ -371,10 +419,50 @@ function applyOrbitPhasesForDate(dateMs) {
     });
 }
 
+function syncHalleyForDate(dateMs) {
+    const daysSince1986 = (dateMs - HALLEY_PERIHELION_1986) / 86400000;
+    const frac = ((daysSince1986 / HALLEY_PERIOD_DAYS) % 1 + 1) % 1;
+    // En nuestra elipse, theta = Math.PI corresponde al perihelio más cercano al Sol
+    halleyTheta = (Math.PI + frac * Math.PI * 2) % (Math.PI * 2);
+    if (typeof updateHalley === 'function') updateHalley(0);
+}
+
 function syncRealPositions(resetDate = true) {
     if (resetDate) simDateMs = Date.now();
     applyOrbitPhasesForDate(simDateMs);
     if (clockTextEl) clockTextEl.textContent = formatSimDate(simDateMs);
+    const picker = document.getElementById('date-picker');
+    if (picker) picker.value = toIsoDate(simDateMs);
+    const dp = document.getElementById('date-popover');
+    if (dp && resetDate) {
+        dp.classList.remove('open');
+        document.getElementById('sim-clock').classList.remove('active');
+    }
+}
+
+function toggleDatePopover() {
+    const dp = document.getElementById('date-popover');
+    const btn = document.getElementById('sim-clock');
+    const isOpen = dp.classList.toggle('open');
+    btn.classList.toggle('active', isOpen);
+    if (isOpen) {
+        const picker = document.getElementById('date-picker');
+        if (picker) picker.value = toIsoDate(simDateMs);
+    }
+}
+
+function jumpToDate(isoStr) {
+    if (!isoStr) return;
+    const parts = isoStr.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return;
+    simDateMs = Date.UTC(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+    applyOrbitPhasesForDate(simDateMs);
+    syncHalleyForDate(simDateMs);
+    if (clockTextEl) clockTextEl.textContent = formatSimDate(simDateMs);
+    if (measureMode && measureBodyA && measureBodyB) updateMeasureReadout();
+    const dp = document.getElementById('date-popover');
+    if (dp) dp.classList.remove('open');
+    document.getElementById('sim-clock').classList.remove('active');
 }
 
 function cycleSpeed() {
@@ -473,10 +561,11 @@ function isUiTarget(target) {
         target.closest('#sidebar') ||
         target.closest('#sidebar-toggle') ||
         target.closest('#dock-wrapper') ||
+        target.closest('#clock-wrapper') ||
         target.closest('.search-container') ||
         target.closest('.zoom-overlay') ||
         target.closest('.follow-banner') ||
-        target.closest('.sim-clock')
+        target.closest('.measure-banner')
     );
 }
 
@@ -752,6 +841,13 @@ function selectObject(id) {
 
     const data = universeData[id];
     if (!data) return;
+
+    // Si el medidor de distancias está activo, seleccionar cuerpo para medir
+    if (measureMode && data.orbitable) {
+        pickMeasureBody(id);
+        return;
+    }
+
     activeObjId = id;
     currentImgIndex = 0;
     imgRotationAngle = 0;
@@ -898,12 +994,14 @@ document.getElementById('search-bar').addEventListener('keydown', (e) => {
     }
 });
 
-// Atajos de teclado (Esc, Espacio, H Solo Cosmos, F Pantalla Completa)
+// Atajos de teclado (Esc, Espacio, H Solo Cosmos, F Pantalla Completa, M Medidor)
 window.addEventListener('keydown', (e) => {
     const activeTag = document.activeElement?.tagName;
     if (e.key === 'Escape') {
         if (isModalOpen()) {
             closeZoom();
+        } else if (measureMode) {
+            toggleMeasureMode(false);
         } else if (document.body.classList.contains('zen-mode')) {
             toggleZenMode();
         } else if (followedBodyId) {
@@ -912,6 +1010,8 @@ window.addEventListener('keydown', (e) => {
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('layers-popover').classList.remove('open');
             document.getElementById('btn-layers').classList.remove('active');
+            document.getElementById('date-popover').classList.remove('open');
+            document.getElementById('sim-clock').classList.remove('active');
         }
     } else if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && !isModalOpen()) {
         if (e.code === 'Space' && activeTag !== 'BUTTON') {
@@ -921,9 +1021,196 @@ window.addEventListener('keydown', (e) => {
             toggleZenMode();
         } else if (e.key === 'f' || e.key === 'F') {
             toggleFullscreen();
+        } else if (e.key === 'm' || e.key === 'M') {
+            toggleMeasureMode();
         }
     }
 });
+
+// =====================================================================
+// MEDIDOR HOLOGRÁFICO DE DISTANCIA REAL Y TIEMPO-LUZ
+// =====================================================================
+const measureCanvas = document.getElementById('measure-canvas');
+const mCtx = measureCanvas.getContext('2d');
+const measureBannerEl = document.getElementById('measure-banner');
+const measureReadoutEl = document.getElementById('measure-readout');
+
+let measureMode = false;
+let measureBodyA = null;
+let measureBodyB = null;
+const AU_KM = 149597870.7;
+const LIGHT_KM_PER_SEC = 299792.458;
+
+function toggleMeasureMode(forceState) {
+    measureMode = typeof forceState === 'boolean' ? forceState : !measureMode;
+    document.body.classList.toggle('measure-mode', measureMode);
+    document.getElementById('btn-measure').classList.toggle('active', measureMode);
+    measureBannerEl.classList.toggle('active', measureMode);
+
+    if (measureMode) {
+        stopFollow(false);
+        measureBodyA = null;
+        measureBodyB = null;
+        measureReadoutEl.textContent = 'Toca 2 cuerpos en el mapa';
+        clearMeasureCanvas();
+    } else {
+        measureBodyA = null;
+        measureBodyB = null;
+        clearMeasureCanvas();
+    }
+}
+
+function pickMeasureBody(id) {
+    if (!measureBodyA || (measureBodyA && measureBodyB)) {
+        measureBodyA = id;
+        measureBodyB = null;
+        measureReadoutEl.textContent = `${universeData[id].title} → toca el segundo cuerpo`;
+        clearMeasureCanvas();
+    } else if (id !== measureBodyA) {
+        measureBodyB = id;
+        updateMeasureReadout();
+    }
+}
+
+function getHelioPositionAU(id, dateMs) {
+    if (id === 'sol') return { x: 0, y: 0 };
+    if (ephemerisJ2000[id]) {
+        const cfg = ephemerisJ2000[id];
+        const days = (dateMs - J2000_MS) / 86400000;
+        const rad = ((cfg.L0 + cfg.n * days) % 360) * Math.PI / 180;
+        return { x: cfg.au * Math.cos(rad), y: cfg.au * Math.sin(rad) };
+    }
+    if (id === 'luna') {
+        const e = getHelioPositionAU('tierra', dateMs);
+        return { x: e.x + 0.00257, y: e.y };
+    }
+    if (id === 'iss') {
+        const e = getHelioPositionAU('tierra', dateMs);
+        return { x: e.x + 0.00000273, y: e.y };
+    }
+    if (id === 'cometa') {
+        // Aproximación kepleriana de Halley (a=17.83 UA, e=0.967)
+        const a = 17.83;
+        const e = 0.967;
+        const r = (a * (1 - e * e)) / (1 - e * Math.cos(halleyTheta));
+        return { x: r * Math.cos(halleyTheta), y: r * Math.sin(halleyTheta) };
+    }
+    if (id === 'voyager') {
+        const year = new Date(dateMs).getUTCFullYear() + new Date(dateMs).getUTCMonth() / 12;
+        const distAU = Math.max(1, 162.5 + (year - 2024) * 3.57);
+        const rad = -36 * Math.PI / 180;
+        return { x: distAU * Math.cos(rad), y: distAU * Math.sin(rad) };
+    }
+    return { x: 0, y: 0 };
+}
+
+function formatLightTime(km) {
+    const sec = km / LIGHT_KM_PER_SEC;
+    if (sec < 1) return `${(sec * 1000).toFixed(1)} ms luz`;
+    if (sec < 60) return `${sec.toFixed(1)} s luz`;
+    const mins = Math.floor(sec / 60);
+    const remSec = Math.round(sec % 60);
+    if (mins < 60) return `${mins}m ${remSec}s luz`;
+    const hrs = Math.floor(mins / 60);
+    const remMin = mins % 60;
+    return `${hrs}h ${remMin}m luz`;
+}
+
+function formatDistanceKm(km) {
+    if (km < 10000) return `${Math.round(km).toLocaleString('es-ES')} km`;
+    if (km < 1000000) return `${(km / 1000).toFixed(1)} mil km`;
+    return `${(km / 1000000).toFixed(1)}M km`;
+}
+
+function updateMeasureReadout() {
+    if (!measureBodyA || !measureBodyB) return;
+    const pA = getHelioPositionAU(measureBodyA, simDateMs);
+    const pB = getHelioPositionAU(measureBodyB, simDateMs);
+    const distAU = Math.hypot(pA.x - pB.x, pA.y - pB.y);
+    const distKm = distAU * AU_KM;
+
+    const nameA = universeData[measureBodyA].title;
+    const nameB = universeData[measureBodyB].title;
+    const auText = distAU >= 0.05 ? ` (${distAU.toFixed(2)} UA)` : '';
+
+    measureReadoutEl.textContent = '';
+    const strongNames = document.createElement('strong');
+    strongNames.textContent = `${nameA} ↔ ${nameB}`;
+    const sep1 = document.createElement('span');
+    sep1.className = 'measure-sep';
+    sep1.textContent = '·';
+    const distNode = document.createTextNode(`${formatDistanceKm(distKm)}${auText}`);
+    const sep2 = document.createElement('span');
+    sep2.className = 'measure-sep';
+    sep2.textContent = '·';
+    const lightStrong = document.createElement('strong');
+    lightStrong.textContent = formatLightTime(distKm);
+
+    measureReadoutEl.append(strongNames, sep1, distNode, sep2, lightStrong);
+}
+
+function clearMeasureCanvas() {
+    mCtx.clearRect(0, 0, width, height);
+}
+
+function drawMeasureOverlay(t) {
+    if (!measureMode || !measureBodyA) return;
+    clearMeasureCanvas();
+
+    const elA = document.querySelector(`[data-body="${measureBodyA}"]`);
+    if (!elA) return;
+    const rA = elA.getBoundingClientRect();
+    const x1 = rA.left + rA.width / 2;
+    const y1 = rA.top + rA.height / 2;
+
+    const drawReticle = (x, y) => {
+        const pulse = 14 + Math.sin(t * 0.005) * 2.5;
+        mCtx.save();
+        mCtx.strokeStyle = 'rgba(0, 255, 204, 0.85)';
+        mCtx.lineWidth = 1.4;
+        mCtx.beginPath();
+        mCtx.arc(x, y, pulse, 0, Math.PI * 2);
+        mCtx.stroke();
+        mCtx.restore();
+    };
+
+    drawReticle(x1, y1);
+
+    if (!measureBodyB) return;
+    const elB = document.querySelector(`[data-body="${measureBodyB}"]`);
+    if (!elB) return;
+    const rB = elB.getBoundingClientRect();
+    const x2 = rB.left + rB.width / 2;
+    const y2 = rB.top + rB.height / 2;
+
+    drawReticle(x2, y2);
+
+    // Línea láser holográfica animada entre ambos cuerpos
+    mCtx.save();
+    const grad = mCtx.createLinearGradient(x1, y1, x2, y2);
+    grad.addColorStop(0, 'rgba(0, 255, 204, 0.9)');
+    grad.addColorStop(0.5, 'rgba(0, 195, 255, 0.95)');
+    grad.addColorStop(1, 'rgba(0, 255, 204, 0.9)');
+
+    // Resplandor exterior
+    mCtx.strokeStyle = 'rgba(0, 225, 255, 0.22)';
+    mCtx.lineWidth = 6;
+    mCtx.beginPath();
+    mCtx.moveTo(x1, y1);
+    mCtx.lineTo(x2, y2);
+    mCtx.stroke();
+
+    // Núcleo discontinuo animado
+    mCtx.strokeStyle = grad;
+    mCtx.lineWidth = 1.6;
+    mCtx.setLineDash([7, 5]);
+    mCtx.lineDashOffset = -(t * 0.03);
+    mCtx.beginPath();
+    mCtx.moveTo(x1, y1);
+    mCtx.lineTo(x2, y2);
+    mCtx.stroke();
+    mCtx.restore();
+}
 
 // =====================================================================
 // PARALLAX 3D BAJO DEMANDA
@@ -1119,6 +1406,9 @@ function resizeCanvas() {
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    measureCanvas.width = Math.floor(width * dpr);
+    measureCanvas.height = Math.floor(height * dpr);
+    mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     buildMilkyWayBuffer();
     initStarField();
 }
@@ -1264,6 +1554,12 @@ function renderCosmos(now) {
     lastFrameTime = t;
 
     updateHalley(dtSec);
+    if (measureMode) {
+        drawMeasureOverlay(t);
+        if (measureBodyA && measureBodyB && Math.floor(t / 350) !== Math.floor((t - dtSec * 1000) / 350)) {
+            updateMeasureReadout();
+        }
+    }
 
     ctx.clearRect(0, 0, width, height);
 
