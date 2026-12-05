@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ORBIT - Simulador Espacial 3D</title>
     <meta name="description" content="Explora el sistema solar en 3D con ORBIT: 8 planetas interactivos, cámara de seguimiento y fichas astrofísicas detalladas.">
     <meta name="theme-color" content="#010206">
@@ -34,21 +34,45 @@
         <div class="tooltip-sub" id="tooltip-type">Planeta Rocoso</div>
     </div>
 
-    <header class="search-container">
-        <div class="search-icon-wrapper">
+    <div class="top-hud" id="top-hud">
+        <button class="floating-catalog-btn" id="sidebar-toggle" onclick="toggleSidebar()" title="Catálogo celeste" aria-label="Abrir catálogo celeste">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-        </div>
-        <input type="text" id="search-bar" aria-label="Buscar cuerpo celeste" placeholder="Buscar planeta o astro..." oninput="filterSearch()">
-        <button class="search-clear-btn" id="search-clear-btn" onclick="clearSearch()" aria-label="Limpiar búsqueda" title="Limpiar">
-            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
+                <circle cx="12" cy="12" r="4"></circle>
+                <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"></ellipse>
             </svg>
         </button>
-    </header>
+
+        <header class="search-container">
+            <div class="search-icon-wrapper">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </div>
+            <input type="text" id="search-bar" aria-label="Buscar cuerpo celeste" placeholder="Buscar astro..." oninput="filterSearch()">
+            <button class="search-clear-btn" id="search-clear-btn" onclick="clearSearch()" aria-label="Limpiar búsqueda" title="Limpiar">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </header>
+
+        <div class="clock-wrapper" id="clock-wrapper">
+            <div class="date-popover" id="date-popover" aria-label="Viaje en el tiempo">
+                <input type="date" id="date-picker" aria-label="Elegir fecha" onchange="jumpToDate(this.value)">
+                <div class="date-presets">
+                    <button onclick="jumpToDate('1969-07-20')" title="Llegada del Apolo 11 a la Luna">1969</button>
+                    <button class="preset-today" onclick="syncRealPositions(true)" title="Volver a la fecha real de hoy">Hoy</button>
+                    <button onclick="jumpToDate('2061-07-28')" title="Próximo perihelio del Cometa Halley">2061</button>
+                </div>
+            </div>
+            <button class="sim-clock" id="sim-clock" onclick="toggleDatePopover()" title="Viajar a cualquier fecha">
+                <span class="sim-clock-dot"></span>
+                <span id="sim-clock-text">Hoy</span>
+            </button>
+        </div>
+    </div>
 
     <div class="follow-banner" id="follow-banner" aria-live="polite">
         <span class="follow-dot"></span>
@@ -84,13 +108,6 @@
             </svg>
         </button>
     </div>
-
-    <button class="floating-catalog-btn" id="sidebar-toggle" onclick="toggleSidebar()" title="Catálogo celeste" aria-label="Abrir catálogo celeste">
-        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="4"></circle>
-            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"></ellipse>
-        </svg>
-    </button>
 
     <nav class="sidebar" id="sidebar" aria-label="Catálogo de cuerpos celestes">
         <div class="sidebar-header">
@@ -136,21 +153,6 @@
             <li id="search-empty" class="search-empty" style="display: none;">Sin resultados</li>
         </ul>
     </nav>
-
-    <div class="clock-wrapper" id="clock-wrapper">
-        <div class="date-popover" id="date-popover" aria-label="Viaje en el tiempo">
-            <input type="date" id="date-picker" aria-label="Elegir fecha" onchange="jumpToDate(this.value)">
-            <div class="date-presets">
-                <button onclick="jumpToDate('1969-07-20')" title="Llegada del Apolo 11 a la Luna">1969</button>
-                <button class="preset-today" onclick="syncRealPositions(true)" title="Volver a la fecha real de hoy">Hoy</button>
-                <button onclick="jumpToDate('2061-07-28')" title="Próximo perihelio del Cometa Halley">2061</button>
-            </div>
-        </div>
-        <button class="sim-clock" id="sim-clock" onclick="toggleDatePopover()" title="Viajar a cualquier fecha">
-            <span class="sim-clock-dot"></span>
-            <span id="sim-clock-text">Hoy</span>
-        </button>
-    </div>
 
     <button class="zen-restore-btn" id="zen-restore-btn" onclick="toggleZenMode()" title="Mostrar controles (H)" aria-label="Mostrar interfaz">
         <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -210,139 +212,142 @@
         </div>
 
         <nav class="control-dock" aria-label="Controles de simulación">
+            <div class="dock-group">
+                <button id="btn-reverse" class="dock-btn" onclick="toggleReverseTime()" title="Rebobinar tiempo (R)" aria-label="Invertir sentido del tiempo">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="11 19 2 12 11 5 11 19"></polygon>
+                        <polygon points="22 19 13 12 22 5 22 19"></polygon>
+                    </svg>
+                </button>
 
-            <button id="btn-reverse" class="dock-btn" onclick="toggleReverseTime()" title="Rebobinar tiempo (R)" aria-label="Invertir sentido del tiempo">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor">
-                    <polygon points="11 19 2 12 11 5 11 19"></polygon>
-                    <polygon points="22 19 13 12 22 5 22 19"></polygon>
-                </svg>
-            </button>
+                <button id="btn-pause" class="dock-btn" onclick="togglePause()" title="Pausar / Reanudar (Espacio)" aria-label="Pausar o reanudar órbitas">
+                    <svg id="pause-icon" class="svg-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                    </svg>
+                </button>
 
-            <button id="btn-pause" class="dock-btn" onclick="togglePause()" title="Pausar / Reanudar (Espacio)" aria-label="Pausar o reanudar órbitas">
-                <svg id="pause-icon" class="svg-icon" viewBox="0 0 24 24" fill="currentColor">
-                    <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-                    <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-                </svg>
-            </button>
+                <button id="btn-speed" class="dock-btn dock-speed-btn" onclick="cycleSpeed()" title="Cambiar velocidad orbital" aria-label="Velocidad orbital">
+                    <span id="speed-label">1x</span>
+                </button>
 
-            <button id="btn-speed" class="dock-btn dock-speed-btn" onclick="cycleSpeed()" title="Cambiar velocidad orbital" aria-label="Velocidad orbital">
-                <span id="speed-label">1x</span>
-            </button>
+                <span class="dock-divider"></span>
 
-            <span class="dock-divider"></span>
+                <button class="dock-btn cam-btn active" data-cam="3d" onclick="setCamera('3d', this)" title="Vista 3D Cósmica" aria-label="Vista 3D">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                        <path d="M2 17l10 5 10-5"></path>
+                        <path d="M2 12l10 5 10-5"></path>
+                    </svg>
+                </button>
+                <button class="dock-btn cam-btn" data-cam="2d" onclick="setCamera('2d', this)" title="Vista Cenital 2D" aria-label="Vista 2D">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+                    </svg>
+                </button>
+                <button class="dock-btn cam-btn" data-cam="iso" onclick="setCamera('iso', this)" title="Vista Isométrica" aria-label="Vista isométrica">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </button>
+                <button class="dock-btn cam-btn" data-cam="front" onclick="setCamera('front', this)" title="Vista Frontal" aria-label="Vista frontal">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+                        <circle cx="6" cy="12" r="1.5"></circle>
+                        <circle cx="18" cy="12" r="1.8"></circle>
+                    </svg>
+                </button>
+            </div>
 
-            <button class="dock-btn cam-btn active" data-cam="3d" onclick="setCamera('3d', this)" title="Vista 3D Cósmica" aria-label="Vista 3D">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-                    <path d="M2 17l10 5 10-5"></path>
-                    <path d="M2 12l10 5 10-5"></path>
-                </svg>
-            </button>
-            <button class="dock-btn cam-btn" data-cam="2d" onclick="setCamera('2d', this)" title="Vista Cenital 2D" aria-label="Vista 2D">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="9"></circle>
-                    <circle cx="12" cy="12" r="4"></circle>
-                    <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
-                </svg>
-            </button>
-            <button class="dock-btn cam-btn" data-cam="iso" onclick="setCamera('iso', this)" title="Vista Isométrica" aria-label="Vista isométrica">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                </svg>
-            </button>
-            <button class="dock-btn cam-btn" data-cam="front" onclick="setCamera('front', this)" title="Vista Frontal" aria-label="Vista frontal">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
-                    <circle cx="6" cy="12" r="1.5"></circle>
-                    <circle cx="18" cy="12" r="1.8"></circle>
-                </svg>
-            </button>
+            <span class="dock-divider dock-divider-main"></span>
 
-            <span class="dock-divider"></span>
+            <div class="dock-group">
+                <button class="dock-btn" onclick="adjustZoom(-0.18)" title="Alejar" aria-label="Alejar zoom">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        <line x1="8" y1="11" x2="14" y2="11"></line>
+                    </svg>
+                </button>
+                <button class="dock-btn" onclick="adjustZoom(0.18)" title="Acercar" aria-label="Acercar zoom">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        <line x1="11" y1="8" x2="11" y2="14"></line>
+                        <line x1="8" y1="11" x2="14" y2="11"></line>
+                    </svg>
+                </button>
+                <button class="dock-btn" onclick="resetCameraView()" title="Reiniciar cámara" aria-label="Reiniciar cámara">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="1 4 1 10 7 10"></polyline>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                </button>
 
-            <button class="dock-btn" onclick="adjustZoom(-0.18)" title="Alejar" aria-label="Alejar zoom">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    <line x1="8" y1="11" x2="14" y2="11"></line>
-                </svg>
-            </button>
-            <button class="dock-btn" onclick="adjustZoom(0.18)" title="Acercar" aria-label="Acercar zoom">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    <line x1="11" y1="8" x2="11" y2="14"></line>
-                    <line x1="8" y1="11" x2="14" y2="11"></line>
-                </svg>
-            </button>
-            <button class="dock-btn" onclick="resetCameraView()" title="Reiniciar cámara" aria-label="Reiniciar cámara">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="1 4 1 10 7 10"></polyline>
-                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                </svg>
-            </button>
+                <span class="dock-divider"></span>
 
-            <span class="dock-divider"></span>
+                <button class="dock-btn" id="btn-measure" onclick="toggleMeasureMode()" title="Medir distancia y tiempo-luz (M)" aria-label="Medir distancia entre cuerpos">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
+                        <path d="m14.5 12.5 2-2"></path>
+                        <path d="m11.5 9.5 2-2"></path>
+                        <path d="m8.5 6.5 2-2"></path>
+                        <path d="m17.5 15.5 2-2"></path>
+                    </svg>
+                </button>
 
-            <button class="dock-btn" id="btn-measure" onclick="toggleMeasureMode()" title="Medir distancia y tiempo-luz (M)" aria-label="Medir distancia entre cuerpos">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
-                    <path d="m14.5 12.5 2-2"></path>
-                    <path d="m11.5 9.5 2-2"></path>
-                    <path d="m8.5 6.5 2-2"></path>
-                    <path d="m17.5 15.5 2-2"></path>
-                </svg>
-            </button>
+                <button class="dock-btn dock-accent-btn" onclick="selectRandomObject()" title="Destino aleatorio" aria-label="Explorar destino aleatorio">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+                        <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+                        <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
+                        <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+                        <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+                    </svg>
+                </button>
 
-            <button class="dock-btn dock-accent-btn" onclick="selectRandomObject()" title="Destino aleatorio" aria-label="Explorar destino aleatorio">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                    <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"></circle>
-                    <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"></circle>
-                    <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
-                    <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"></circle>
-                    <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"></circle>
-                </svg>
-            </button>
+                <button class="dock-btn" id="btn-layers" onclick="toggleLayersPopover()" title="Capas visuales" aria-label="Ajustes de capas visuales">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="4" y1="21" x2="4" y2="14"></line>
+                        <line x1="4" y1="10" x2="4" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12" y2="3"></line>
+                        <line x1="20" y1="21" x2="20" y2="16"></line>
+                        <line x1="20" y1="12" x2="20" y2="3"></line>
+                        <line x1="1" y1="14" x2="7" y2="14"></line>
+                        <line x1="9" y1="8" x2="15" y2="8"></line>
+                        <line x1="17" y1="16" x2="23" y2="16"></line>
+                    </svg>
+                </button>
 
-            <button class="dock-btn" id="btn-layers" onclick="toggleLayersPopover()" title="Capas visuales" aria-label="Ajustes de capas visuales">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="4" y1="21" x2="4" y2="14"></line>
-                    <line x1="4" y1="10" x2="4" y2="3"></line>
-                    <line x1="12" y1="21" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12" y2="3"></line>
-                    <line x1="20" y1="21" x2="20" y2="16"></line>
-                    <line x1="20" y1="12" x2="20" y2="3"></line>
-                    <line x1="1" y1="14" x2="7" y2="14"></line>
-                    <line x1="9" y1="8" x2="15" y2="8"></line>
-                    <line x1="17" y1="16" x2="23" y2="16"></line>
-                </svg>
-            </button>
+                <button class="dock-btn" id="btn-low-power" onclick="toggleLowPowerMode()" title="Modo 0 Lag / PC bajos recursos (L)" aria-label="Activar modo bajo consumo 0 lag">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </button>
 
-            <button class="dock-btn" id="btn-low-power" onclick="toggleLowPowerMode()" title="Modo 0 Lag / PC bajos recursos (L)" aria-label="Activar modo bajo consumo 0 lag">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                </svg>
-            </button>
+                <button class="dock-btn" id="btn-zen" onclick="toggleZenMode()" title="Solo Cosmos / Ocultar HUD (H)" aria-label="Ocultar controles">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                </button>
 
-            <button class="dock-btn" id="btn-zen" onclick="toggleZenMode()" title="Solo Cosmos / Ocultar HUD (H)" aria-label="Ocultar controles">
-                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                </svg>
-            </button>
-
-            <button class="dock-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Pantalla completa (F)" aria-label="Pantalla completa">
-                <svg id="fullscreen-icon" class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="15 3 21 3 21 9"></polyline>
-                    <polyline points="9 21 3 21 3 15"></polyline>
-                    <line x1="21" y1="3" x2="14" y2="10"></line>
-                    <line x1="3" y1="21" x2="10" y2="14"></line>
-                </svg>
-            </button>
+                <button class="dock-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Pantalla completa (F)" aria-label="Pantalla completa">
+                    <svg id="fullscreen-icon" class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <polyline points="9 21 3 21 3 15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                </button>
+            </div>
         </nav>
     </div>
 

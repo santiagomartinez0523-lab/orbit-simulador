@@ -551,11 +551,9 @@ const stageEl = document.getElementById('space-stage');
 
 function isUiTarget(target) {
     return Boolean(
+        target.closest('#top-hud') ||
         target.closest('#sidebar') ||
-        target.closest('#sidebar-toggle') ||
         target.closest('#dock-wrapper') ||
-        target.closest('#clock-wrapper') ||
-        target.closest('.search-container') ||
         target.closest('.zoom-overlay') ||
         target.closest('.follow-banner') ||
         target.closest('.measure-banner')
@@ -1437,6 +1435,18 @@ function buildMilkyWayBuffer() {
     mwCtx.restore();
 }
 
+function updateResponsiveScale() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isNarrow = vw <= 740;
+    const isShortLandscape = vh <= 500 && vw > vh;
+    const reservedH = isShortLandscape ? 115 : (isNarrow ? 195 : 145);
+    const fitW = (vw - (vw <= 540 ? 18 : 36)) / 1090;
+    const fitH = (vh - reservedH) / 700;
+    const scale = Math.max(0.28, Math.min(1.02, Math.min(fitW, fitH)));
+    document.documentElement.style.setProperty('--base-scale', scale.toFixed(3));
+}
+
 function resizeCanvas() {
     width = window.innerWidth;
     height = window.innerHeight;
@@ -1447,12 +1457,14 @@ function resizeCanvas() {
     measureCanvas.width = Math.floor(width * dpr);
     measureCanvas.height = Math.floor(height * dpr);
     mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    updateResponsiveScale();
     if (!lowPowerMode) buildMilkyWayBuffer();
     initStarField();
     if (lowPowerMode) renderStaticLowPowerStars();
 }
 
 window.addEventListener('resize', resizeCanvas, { passive: true });
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120), { passive: true });
 
 const spectralPalette = [
     { core: '#ffffff', glow: '185, 222, 255' },
