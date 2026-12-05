@@ -673,6 +673,12 @@ body.zen-mode .planet-label {
     animation-play-state: paused !important;
 }
 
+/* Suspensión total en segundo plano (0 % consumo cuando la pestaña está oculta) */
+body.tab-hidden,
+body.tab-hidden * {
+    animation-play-state: paused !important;
+}
+
 .hide-orbits .orbit,
 .hide-orbits .moon-orbit,
 .hide-orbits .mini-moon-orbit,

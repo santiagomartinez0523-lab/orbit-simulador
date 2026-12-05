@@ -385,21 +385,35 @@ function cycleSpeed() {
     applyOrbitPhasesForDate(simDateMs);
 }
 
-setInterval(() => {
-    const now = performance.now();
-    const dtSec = Math.min(0.5, (now - lastClockTick) / 1000);
-    lastClockTick = now;
+let clockIntervalId = null;
 
-    if (isPaused || document.hidden) return;
+function startClock() {
+    if (clockIntervalId !== null) return;
+    lastClockTick = performance.now();
+    clockIntervalId = setInterval(() => {
+        const now = performance.now();
+        const dtSec = Math.min(0.5, (now - lastClockTick) / 1000);
+        lastClockTick = now;
 
-    const deltaDays = dtSec * (365.25 / 22) * currentSpeedMultiplier;
-    simDateMs += deltaDays * 86400000;
-    if (clockTextEl) {
-        clockTextEl.textContent = formatSimDate(simDateMs);
+        if (isPaused || document.hidden) return;
+
+        const deltaDays = dtSec * (365.25 / 22) * currentSpeedMultiplier;
+        simDateMs += deltaDays * 86400000;
+        if (clockTextEl) {
+            clockTextEl.textContent = formatSimDate(simDateMs);
+        }
+    }, 120);
+}
+
+function stopClock() {
+    if (clockIntervalId !== null) {
+        clearInterval(clockIntervalId);
+        clockIntervalId = null;
     }
-}, 120);
+}
 
 syncRealPositions(true);
+startClock();
 
 // =====================================================================
 // CÁMARA, DRAG (MOUSE & TÁCTIL) Y ZOOM
@@ -646,7 +660,12 @@ function toggleLayerBtn(layer, btn) {
         document.body.classList.toggle('hide-labels', !enabled);
     } else if (layer === 'meteors') {
         meteorsEnabled = enabled;
-        if (!enabled) meteors = [];
+        if (!enabled) {
+            meteors = [];
+            stopMeteorsTimer();
+        } else {
+            scheduleNextMeteor();
+        }
     } else if (layer === 'parallax') {
         parallaxEnabled = enabled;
         if (!enabled) {
@@ -1199,9 +1218,22 @@ function spawnMeteor() {
     });
 }
 
+let meteorTimerId = null;
+
+function stopMeteorsTimer() {
+    if (meteorTimerId !== null) {
+        clearTimeout(meteorTimerId);
+        meteorTimerId = null;
+    }
+}
+
 function scheduleNextMeteor() {
+    stopMeteorsTimer();
+    if (document.hidden || !meteorsEnabled) return;
     const nextTime = Math.random() * 3400 + 2400;
-    setTimeout(() => {
+    meteorTimerId = setTimeout(() => {
+        meteorTimerId = null;
+        if (document.hidden) return;
         spawnMeteor();
         scheduleNextMeteor();
     }, nextTime);
@@ -1334,11 +1366,88 @@ function resumeCanvasIfNeeded() {
     }
 }
 
-document.addEventListener('visibilitychange', () => {
+// =====================================================================
+// SUSPENSIÓN TOTAL EN SEGUNDO PLANO (0 % CONSUMO AL SALIR DE LA PESTAÑA)
+// =====================================================================
+let hiddenAtMs = null;
+
+function suspendSimulation() {
+    if (hiddenAtMs === null) hiddenAtMs = Date.now();
+    document.body.classList.add('tab-hidden');
+
+    // Detener todos los temporizadores JS
+    stopClock();
+    stopMeteorsTimer();
+
+    // Cancelar todos los bucles requestAnimationFrame activos
+    if (cosmosRafId !== null) {
+        cancelAnimationFrame(cosmosRafId);
+        cosmosRafId = null;
+    }
+    if (parallaxRafId !== null) {
+        cancelAnimationFrame(parallaxRafId);
+        parallaxRafId = null;
+    }
+    if (followRafId !== null) {
+        cancelAnimationFrame(followRafId);
+        followRafId = null;
+    }
+
+    // Limpiar meteoros a medio recorrido para no congelarlos en pantalla
+    meteors = [];
+}
+
+function resumeSimulation() {
+    document.body.classList.remove('tab-hidden');
+
+    // Actualizar fecha, posiciones orbitales y Halley con el tiempo transcurrido
+    if (hiddenAtMs !== null) {
+        const elapsedSec = Math.max(0, (Date.now() - hiddenAtMs) / 1000);
+        hiddenAtMs = null;
+
+        if (!isPaused && elapsedSec > 0.1) {
+            const deltaDays = elapsedSec * (365.25 / 22) * currentSpeedMultiplier;
+            simDateMs += deltaDays * 86400000;
+            applyOrbitPhasesForDate(simDateMs);
+            if (clockTextEl) clockTextEl.textContent = formatSimDate(simDateMs);
+
+            // Avanzar Halley de forma suave (acotado para evitar ciclos excesivos)
+            const simSteps = Math.min(200, Math.ceil(elapsedSec * 4));
+            const stepDt = Math.min(elapsedSec, 60) / simSteps;
+            for (let i = 0; i < simSteps; i++) {
+                updateHalley(stepDt);
+            }
+        }
+    }
+
     lastClockTick = performance.now();
     lastFrameTime = performance.now();
-    if (!document.hidden) resumeCanvasIfNeeded();
+
+    startClock();
+    scheduleNextMeteor();
+    resumeCanvasIfNeeded();
+
+    if (followedBodyId && !followRafId) {
+        followRafId = requestAnimationFrame(updateFollowLoop);
+    }
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        suspendSimulation();
+    } else {
+        resumeSimulation();
+    }
+});
+
+window.addEventListener('pagehide', suspendSimulation);
+window.addEventListener('pageshow', (e) => {
+    if (e.persisted || !document.hidden) resumeSimulation();
 });
 
 updateHalley(0);
-resumeCanvasIfNeeded();
+if (document.hidden) {
+    suspendSimulation();
+} else {
+    resumeCanvasIfNeeded();
+}
