@@ -369,12 +369,18 @@ body.measure-mode .space-stage {
 
 .sidebar-menu {
     list-style: none;
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
     flex: 1;
-    padding-right: 2px;
+    padding-right: 4px;
+    touch-action: pan-y;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 255, 204, 0.28) transparent;
 }
 
-.sidebar-menu::-webkit-scrollbar { width: 3px; }
+.sidebar-menu::-webkit-scrollbar { width: 4px; }
 .sidebar-menu::-webkit-scrollbar-thumb {
     background: rgba(0, 255, 204, 0.25);
     border-radius: 2px;
@@ -392,7 +398,7 @@ body.measure-mode .space-stage {
 .sidebar-menu button {
     width: 100%;
     background: transparent;
-    border: none;
+    border: 1px solid transparent;
     color: #b7cae0;
     text-align: left;
     padding: 7px 10px;
@@ -403,13 +409,13 @@ body.measure-mode .space-stage {
     display: flex;
     align-items: center;
     gap: 10px;
-    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
 .sidebar-menu button:hover {
     background: rgba(0, 255, 204, 0.11);
+    border-color: rgba(0, 255, 204, 0.2);
     color: #ffffff;
-    transform: translateX(3px);
 }
 
 .menu-thumb {
