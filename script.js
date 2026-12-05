@@ -335,6 +335,9 @@ document.addEventListener('click', (e) => {
 });
 
 let isPaused = false;
+let timeDirection = 1;
+let lowPowerMode = false;
+
 function togglePause() {
     isPaused = !isPaused;
     const btn = document.getElementById('btn-pause');
@@ -349,6 +352,15 @@ function togglePause() {
         btn.classList.remove('paused');
         icon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
     }
+}
+
+function toggleReverseTime() {
+    timeDirection = -timeDirection;
+    const isRev = timeDirection < 0;
+    document.body.classList.toggle('time-reversed', isRev);
+    const btn = document.getElementById('btn-reverse');
+    if (btn) btn.classList.toggle('active', isRev);
+    applyOrbitPhasesForDate(simDateMs);
 }
 
 const ephemerisJ2000 = {
@@ -394,7 +406,8 @@ function applyOrbitPhasesForDate(dateMs) {
 
         const lonDeg = ((cfg.L0 + cfg.n * daysSinceJ2000) % 360 + 360) % 360;
         const phase = lonDeg / 360;
-        const delaySec = -(cfg.dur * phase) / currentSpeedMultiplier;
+        const effectivePhase = timeDirection < 0 ? (1 - phase) : phase;
+        const delaySec = -(cfg.dur * effectivePhase) / currentSpeedMultiplier;
         const delayStr = `${delaySec.toFixed(3)}s`;
 
         orbitEl.style.animationDelay = delayStr;
@@ -469,7 +482,7 @@ function startClock() {
 
         if (isPaused || document.hidden) return;
 
-        const deltaDays = dtSec * (365.25 / 22) * currentSpeedMultiplier;
+        const deltaDays = dtSec * (365.25 / 22) * currentSpeedMultiplier * timeDirection;
         simDateMs += deltaDays * 86400000;
         if (clockTextEl) {
             clockTextEl.textContent = formatSimDate(simDateMs);
@@ -728,6 +741,8 @@ function toggleLayerBtn(layer, btn) {
         } else {
             scheduleNextMeteor();
         }
+    } else if (layer === 'scale') {
+        document.body.classList.toggle('real-scale', enabled);
     } else if (layer === 'parallax') {
         parallaxEnabled = enabled;
         if (!enabled) {
@@ -738,6 +753,85 @@ function toggleLayerBtn(layer, btn) {
             document.documentElement.style.setProperty('--mouse-x', '0deg');
             document.documentElement.style.setProperty('--mouse-y', '0deg');
         }
+    }
+}
+
+let lowPowerTimerId = null;
+
+function stopLowPowerLoop() {
+    if (lowPowerTimerId !== null) {
+        clearInterval(lowPowerTimerId);
+        lowPowerTimerId = null;
+    }
+}
+
+function startLowPowerLoop() {
+    stopLowPowerLoop();
+    if (!lowPowerMode || document.hidden || isModalOpen()) return;
+    let lastLpTick = performance.now();
+    lowPowerTimerId = setInterval(() => {
+        if (!lowPowerMode || document.hidden || isModalOpen()) {
+            stopLowPowerLoop();
+            return;
+        }
+        const now = performance.now();
+        const dtSec = Math.min(0.2, (now - lastLpTick) / 1000);
+        lastLpTick = now;
+        updateHalley(dtSec);
+        if (measureMode) {
+            drawMeasureOverlay(now);
+            if (measureBodyA && measureBodyB) updateMeasureReadout();
+        }
+    }, 65);
+}
+
+function renderStaticLowPowerStars() {
+    ctx.clearRect(0, 0, width, height);
+    const count = Math.min(90, stars.length);
+    for (let i = 0; i < count; i++) {
+        const s = stars[i];
+        ctx.fillStyle = s.core;
+        ctx.globalAlpha = Math.max(0.2, Math.min(0.85, s.baseAlpha));
+        ctx.fillRect(s.x, s.y, Math.max(1, s.radius), Math.max(1, s.radius));
+    }
+    ctx.globalAlpha = 1;
+}
+
+function toggleLowPowerMode(forceState) {
+    lowPowerMode = typeof forceState === 'boolean' ? forceState : !lowPowerMode;
+    document.body.classList.toggle('low-power', lowPowerMode);
+    const btn = document.getElementById('btn-low-power');
+    if (btn) btn.classList.toggle('active', lowPowerMode);
+
+    try {
+        localStorage.setItem('orbit_low_power', lowPowerMode ? '1' : '0');
+    } catch (_) {}
+
+    if (lowPowerMode) {
+        if (cosmosRafId !== null) {
+            cancelAnimationFrame(cosmosRafId);
+            cosmosRafId = null;
+        }
+        if (parallaxRafId !== null) {
+            cancelAnimationFrame(parallaxRafId);
+            parallaxRafId = null;
+        }
+        stopMeteorsTimer();
+        meteors = [];
+        currentTiltX = 0;
+        currentTiltY = 0;
+        starParallaxX = 0;
+        starParallaxY = 0;
+        document.documentElement.style.setProperty('--mouse-x', '0deg');
+        document.documentElement.style.setProperty('--mouse-y', '0deg');
+        resizeCanvas();
+        renderStaticLowPowerStars();
+        startLowPowerLoop();
+    } else {
+        stopLowPowerLoop();
+        resizeCanvas();
+        scheduleNextMeteor();
+        resumeCanvasIfNeeded();
     }
 }
 
@@ -986,6 +1080,10 @@ window.addEventListener('keydown', (e) => {
             toggleFullscreen();
         } else if (e.key === 'm' || e.key === 'M') {
             toggleMeasureMode();
+        } else if (e.key === 'r' || e.key === 'R') {
+            toggleReverseTime();
+        } else if (e.key === 'l' || e.key === 'L') {
+            toggleLowPowerMode();
         }
     }
 });
@@ -1197,7 +1295,7 @@ function stepParallax() {
 }
 
 window.addEventListener('mousemove', (e) => {
-    if (!parallaxEnabled || isDragging || isModalOpen()) return;
+    if (!parallaxEnabled || lowPowerMode || isDragging || isModalOpen()) return;
 
     const normX = (e.clientX / window.innerWidth) - 0.5;
     const normY = (e.clientY / window.innerHeight) - 0.5;
@@ -1271,8 +1369,8 @@ function updateHalley(dtSec) {
     const distFromSun = Math.max(95, Math.hypot(rx, ry));
 
     if (!isPaused) {
-        const angularVel = (26 / Math.pow(distFromSun, 1.28)) * currentSpeedMultiplier;
-        halleyTheta = (halleyTheta + angularVel * dtSec) % (Math.PI * 2);
+        const angularVel = (26 / Math.pow(distFromSun, 1.28)) * currentSpeedMultiplier * timeDirection;
+        halleyTheta = ((halleyTheta + angularVel * dtSec) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
     }
 
     const px = 480 + rx;
@@ -1342,15 +1440,16 @@ function buildMilkyWayBuffer() {
 function resizeCanvas() {
     width = window.innerWidth;
     height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = lowPowerMode ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     measureCanvas.width = Math.floor(width * dpr);
     measureCanvas.height = Math.floor(height * dpr);
     mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildMilkyWayBuffer();
+    if (!lowPowerMode) buildMilkyWayBuffer();
     initStarField();
+    if (lowPowerMode) renderStaticLowPowerStars();
 }
 
 window.addEventListener('resize', resizeCanvas, { passive: true });
@@ -1458,7 +1557,7 @@ function stopMeteorsTimer() {
 
 function scheduleNextMeteor() {
     stopMeteorsTimer();
-    if (document.hidden || !meteorsEnabled) return;
+    if (document.hidden || !meteorsEnabled || lowPowerMode) return;
     const nextTime = Math.random() * 3400 + 2400;
     meteorTimerId = setTimeout(() => {
         meteorTimerId = null;
@@ -1587,7 +1686,13 @@ function renderCosmos(now) {
 }
 
 function resumeCanvasIfNeeded() {
-    if (!cosmosRafId && !document.hidden && !isModalOpen()) {
+    if (document.hidden || isModalOpen()) return;
+    if (lowPowerMode) {
+        renderStaticLowPowerStars();
+        startLowPowerLoop();
+        return;
+    }
+    if (!cosmosRafId) {
         cosmosRafId = requestAnimationFrame(renderCosmos);
     }
 }
@@ -1600,6 +1705,7 @@ function suspendSimulation() {
 
     stopClock();
     stopMeteorsTimer();
+    stopLowPowerLoop();
 
     if (cosmosRafId !== null) {
         cancelAnimationFrame(cosmosRafId);
@@ -1625,7 +1731,7 @@ function resumeSimulation() {
         hiddenAtMs = null;
 
         if (!isPaused && elapsedSec > 0.1) {
-            const deltaDays = elapsedSec * (365.25 / 22) * currentSpeedMultiplier;
+            const deltaDays = elapsedSec * (365.25 / 22) * currentSpeedMultiplier * timeDirection;
             simDateMs += deltaDays * 86400000;
             applyOrbitPhasesForDate(simDateMs);
             if (clockTextEl) clockTextEl.textContent = formatSimDate(simDateMs);
@@ -1664,6 +1770,12 @@ window.addEventListener('pageshow', (e) => {
 });
 
 updateHalley(0);
+try {
+    if (localStorage.getItem('orbit_low_power') === '1') {
+        toggleLowPowerMode(true);
+    }
+} catch (_) {}
+
 if (document.hidden) {
     suspendSimulation();
 } else {

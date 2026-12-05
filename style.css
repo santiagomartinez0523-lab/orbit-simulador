@@ -792,6 +792,105 @@ body.zen-mode .planet-label {
     animation-play-state: paused !important;
 }
 
+body.time-reversed .orbit,
+body.time-reversed .moon-orbit,
+body.time-reversed .iss-orbit,
+body.time-reversed .mini-moon-orbit,
+body.time-reversed .planet-anchor,
+body.time-reversed .planet-shade {
+    animation-direction: reverse;
+}
+
+body.time-reversed .orbit[data-orbit]::before {
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(var(--trail-rgb, 0, 210, 255), 0.65) 4deg,
+        rgba(var(--trail-rgb, 0, 210, 255), 0.06) 95deg,
+        transparent 125deg 360deg
+    );
+}
+
+body.time-reversed .sim-clock-dot {
+    background: #ffb347;
+    box-shadow: 0 0 8px #ffb347;
+}
+
+#btn-reverse.active {
+    color: #ffb347;
+    background: rgba(255, 179, 71, 0.16);
+    border-color: rgba(255, 179, 71, 0.45);
+    box-shadow: 0 0 12px rgba(255, 179, 71, 0.25);
+}
+
+#btn-low-power.active {
+    color: #ffe066;
+    background: rgba(255, 224, 102, 0.16);
+    border-color: rgba(255, 224, 102, 0.45);
+    box-shadow: 0 0 12px rgba(255, 224, 102, 0.25);
+}
+
+body.real-scale .sun { width: 108px; height: 108px; }
+body.real-scale .mercury { width: 6px; height: 6px; }
+body.real-scale .venus { width: 9px; height: 9px; }
+body.real-scale .earth { width: 9.5px; height: 9.5px; }
+body.real-scale .moon { width: 4.5px; height: 4.5px; }
+body.real-scale .mars { width: 6.5px; height: 6.5px; }
+body.real-scale .jupiter { width: 72px; height: 72px; }
+body.real-scale .saturn { width: 60px; height: 60px; }
+body.real-scale .saturn-ring { width: 128px; height: 128px; border-width: 11px; }
+body.real-scale .urano { width: 26px; height: 26px; }
+body.real-scale .urano-ring { width: 48px; height: 48px; }
+body.real-scale .neptune { width: 25px; height: 25px; }
+body.real-scale .pluto { width: 5px; height: 5px; }
+
+body.low-power #search-bar,
+body.low-power .floating-catalog-btn,
+body.low-power .follow-banner,
+body.low-power .measure-banner,
+body.low-power .sidebar,
+body.low-power .date-popover,
+body.low-power .sim-clock,
+body.low-power .control-dock,
+body.low-power .layers-popover,
+body.low-power .planet-tooltip,
+body.low-power .zoom-overlay {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: rgba(7, 11, 22, 0.96);
+    box-shadow: none !important;
+}
+
+body.low-power .orbit[data-orbit]::before,
+body.low-power .voyager-ping,
+body.low-power .mini-moon-orbit,
+body.low-power .kuiper-belt-orbit {
+    display: none !important;
+}
+
+body.low-power .sphere3d,
+body.low-power .saturn-ring,
+body.low-power .urano-ring,
+body.low-power .asteroid-belt,
+body.low-power .halley-head,
+body.low-power .voyager-craft,
+body.low-power .iss-craft {
+    box-shadow: none !important;
+    filter: none !important;
+}
+
+body.low-power .sun {
+    box-shadow: 0 0 18px rgba(255, 145, 0, 0.55) !important;
+}
+
+body.low-power .halley-tail {
+    filter: none !important;
+}
+
+body.low-power .solar-system {
+    will-change: auto;
+}
+
 body.tab-hidden,
 body.tab-hidden * {
     animation-play-state: paused !important;
