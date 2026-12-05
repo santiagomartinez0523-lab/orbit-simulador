@@ -7,7 +7,6 @@
     <meta name="description" content="Explora el sistema solar en 3D con ORBIT: 8 planetas interactivos, cámara de seguimiento y fichas astrofísicas detalladas.">
     <meta name="theme-color" content="#010206">
 
-    <!-- OPEN GRAPH / REDES SOCIALES -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="ORBIT - Simulador Espacial 3D">
     <meta property="og:description" content="Explora el sistema solar en 3D con órbitas interactivas, cámara de seguimiento y fichas astrofísicas.">
@@ -16,30 +15,25 @@
     <meta name="twitter:description" content="Explora el sistema solar en 3D con órbitas interactivas y fichas astrofísicas.">
 
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    
-    <!-- TIPOGRAFÍAS AEROESPACIALES -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
-    
+
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 <body>
 
-    <!-- LIENZO DE ESPACIO PROFUNDO: ESTRELLAS CON RESPLANDOR, PARALLAX Y METEOROS -->
     <canvas id="space-canvas"></canvas>
 
-    <!-- LIENZO HOLOGRÁFICO PARA MEDIDOR DE DISTANCIAS (SOLO ACTIVO AL MEDIR) -->
     <canvas id="measure-canvas"></canvas>
 
-    <!-- TOOLTIP HOLOGRÁFICO FLOTANTE -->
     <div id="planet-tooltip" class="planet-tooltip">
         <div class="tooltip-header" id="tooltip-name">La Tierra</div>
         <div class="tooltip-sub" id="tooltip-type">Planeta Rocoso</div>
     </div>
 
-    <!-- BARRA DE BÚSQUEDA COMPACTA -->
     <header class="search-container">
         <div class="search-icon-wrapper">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -56,7 +50,6 @@
         </button>
     </header>
 
-    <!-- BANNER COMPACTO DE SEGUIMIENTO -->
     <div class="follow-banner" id="follow-banner" aria-live="polite">
         <span class="follow-dot"></span>
         <strong id="follow-target-name">La Tierra</strong>
@@ -75,7 +68,6 @@
         </button>
     </div>
 
-    <!-- BANNER COMPACTO DEL MEDIDOR DE DISTANCIA Y TIEMPO-LUZ -->
     <div class="measure-banner" id="measure-banner" aria-live="polite">
         <svg class="svg-icon measure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
@@ -93,7 +85,6 @@
         </button>
     </div>
 
-    <!-- BOTÓN FLOTANTE IZQUIERDO PARA ABRIR EL CATÁLOGO -->
     <button class="floating-catalog-btn" id="sidebar-toggle" onclick="toggleSidebar()" title="Catálogo celeste" aria-label="Abrir catálogo celeste">
         <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="4"></circle>
@@ -101,7 +92,6 @@
         </svg>
     </button>
 
-    <!-- SIDEBAR IZQUIERDO MINIMALISTA CON MINIATURAS REALES -->
     <nav class="sidebar" id="sidebar" aria-label="Catálogo de cuerpos celestes">
         <div class="sidebar-header">
             <div class="brand-lockup">
@@ -147,7 +137,6 @@
         </ul>
     </nav>
 
-    <!-- RELOJ ORBITAL + SELECTOR DE FECHA (VIAJE EN EL TIEMPO) -->
     <div class="clock-wrapper" id="clock-wrapper">
         <div class="date-popover" id="date-popover" aria-label="Viaje en el tiempo">
             <input type="date" id="date-picker" aria-label="Elegir fecha" onchange="jumpToDate(this.value)">
@@ -163,7 +152,6 @@
         </button>
     </div>
 
-    <!-- BOTÓN SUTIL PARA RESTAURAR HUD EN MODO SOLO COSMOS -->
     <button class="zen-restore-btn" id="zen-restore-btn" onclick="toggleZenMode()" title="Mostrar controles (H)" aria-label="Mostrar interfaz">
         <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -171,9 +159,8 @@
         </svg>
     </button>
 
-    <!-- DOCK INFERIOR FLOTANTE DE CONTROLES POR ICONOS -->
     <div class="dock-wrapper" id="dock-wrapper">
-        <!-- Popover de Capas -->
+
         <div class="layers-popover" id="layers-popover" aria-label="Capas visuales">
             <button class="layer-toggle-btn active" id="layer-orbits" onclick="toggleLayerBtn('orbits', this)" title="Líneas de órbita">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -216,7 +203,7 @@
         </div>
 
         <nav class="control-dock" aria-label="Controles de simulación">
-            <!-- Pausa / Reanudar -->
+
             <button id="btn-pause" class="dock-btn" onclick="togglePause()" title="Pausar / Reanudar (Espacio)" aria-label="Pausar o reanudar órbitas">
                 <svg id="pause-icon" class="svg-icon" viewBox="0 0 24 24" fill="currentColor">
                     <rect x="6" y="4" width="4" height="16" rx="1"></rect>
@@ -224,14 +211,12 @@
                 </svg>
             </button>
 
-            <!-- Velocidad (ciclo compacto con indicador) -->
             <button id="btn-speed" class="dock-btn dock-speed-btn" onclick="cycleSpeed()" title="Cambiar velocidad orbital" aria-label="Velocidad orbital">
                 <span id="speed-label">1x</span>
             </button>
 
             <span class="dock-divider"></span>
 
-            <!-- Cámaras por iconos -->
             <button class="dock-btn cam-btn active" data-cam="3d" onclick="setCamera('3d', this)" title="Vista 3D Cósmica" aria-label="Vista 3D">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
@@ -264,7 +249,6 @@
 
             <span class="dock-divider"></span>
 
-            <!-- Zoom y Reinicio -->
             <button class="dock-btn" onclick="adjustZoom(-0.18)" title="Alejar" aria-label="Alejar zoom">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="11" cy="11" r="8"></circle>
@@ -289,7 +273,6 @@
 
             <span class="dock-divider"></span>
 
-            <!-- Medidor de distancia y tiempo-luz -->
             <button class="dock-btn" id="btn-measure" onclick="toggleMeasureMode()" title="Medir distancia y tiempo-luz (M)" aria-label="Medir distancia entre cuerpos">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
@@ -300,7 +283,6 @@
                 </svg>
             </button>
 
-            <!-- Destino Aleatorio -->
             <button class="dock-btn dock-accent-btn" onclick="selectRandomObject()" title="Destino aleatorio" aria-label="Explorar destino aleatorio">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <rect x="3" y="3" width="18" height="18" rx="3"></rect>
@@ -312,7 +294,6 @@
                 </svg>
             </button>
 
-            <!-- Capas / Ajustes -->
             <button class="dock-btn" id="btn-layers" onclick="toggleLayersPopover()" title="Capas visuales" aria-label="Ajustes de capas visuales">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="4" y1="21" x2="4" y2="14"></line>
@@ -327,7 +308,6 @@
                 </svg>
             </button>
 
-            <!-- Modo Solo Cosmos (ocultar HUD) -->
             <button class="dock-btn" id="btn-zen" onclick="toggleZenMode()" title="Solo Cosmos / Ocultar HUD (H)" aria-label="Ocultar controles">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
@@ -335,7 +315,6 @@
                 </svg>
             </button>
 
-            <!-- Pantalla Completa -->
             <button class="dock-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Pantalla completa (F)" aria-label="Pantalla completa">
                 <svg id="fullscreen-icon" class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="15 3 21 3 21 9"></polyline>
@@ -347,19 +326,17 @@
         </nav>
     </div>
 
-    <!-- ESCENARIO PRINCIPAL 3D (SISTEMA SOLAR CON BILLBOARDING Y ASSETS WEBP) -->
     <main class="space-stage" id="space-stage">
         <div class="solar-pan" id="solar-pan">
             <div class="solar-system" id="solar-system">
-                <!-- Sol Esférico Radiante -->
+
                 <div class="sun-anchor" data-body="sol">
-                    <div class="sun sphere3d" onclick="selectObject('sol')" 
+                    <div class="sun sphere3d" onclick="selectObject('sol')"
                          data-tooltip-name="El Sol" data-tooltip-type="Estrella G2V"
                          style="background-image: url('assets/orbit/sol.webp');"></div>
                     <span class="planet-label sun-label">Sol</span>
                 </div>
-                
-                <!-- Órbita 1: Mercurio -->
+
                 <div class="orbit mercury-orbit" data-orbit="mercurio">
                     <div class="planet-anchor" data-body="mercurio">
                         <div class="planet-billboard">
@@ -373,7 +350,6 @@
                     </div>
                 </div>
 
-                <!-- Órbita 2: Venus -->
                 <div class="orbit venus-orbit" data-orbit="venus">
                     <div class="planet-anchor" data-body="venus">
                         <div class="planet-billboard">
@@ -387,7 +363,6 @@
                     </div>
                 </div>
 
-                <!-- Órbita 3: Tierra, ISS y Luna -->
                 <div class="orbit earth-orbit" data-orbit="tierra">
                     <div class="planet-anchor earth-anchor" data-body="tierra">
                         <div class="planet-billboard">
@@ -398,7 +373,7 @@
                             </div>
                             <span class="planet-label">Tierra</span>
                         </div>
-                        <!-- Estación Espacial Internacional (ISS) -->
+
                         <div class="iss-orbit">
                             <div class="planet-anchor iss-anchor" data-body="iss">
                                 <div class="planet-billboard">
@@ -420,7 +395,6 @@
                     </div>
                 </div>
 
-                <!-- Órbita 4: Marte -->
                 <div class="orbit mars-orbit" data-orbit="marte">
                     <div class="planet-anchor" data-body="marte">
                         <div class="planet-billboard">
@@ -434,7 +408,6 @@
                     </div>
                 </div>
 
-                <!-- Cinturón de Asteroides 3D -->
                 <div class="orbit asteroid-belt-orbit">
                     <div class="asteroid-belt"></div>
                     <div class="asteroid-node node-n" onclick="stopPropagation(event); selectObject('asteroides')"
@@ -447,7 +420,6 @@
                          data-tooltip-name="Cinturón de Asteroides" data-tooltip-type="2.2 - 3.2 UA"></div>
                 </div>
 
-                <!-- Órbita 5: Júpiter + Lunas Galileanas (Ío, Europa, Ganimedes) -->
                 <div class="orbit jupiter-orbit" data-orbit="jupiter">
                     <div class="planet-anchor jupiter-anchor" data-body="jupiter">
                         <div class="planet-billboard">
@@ -464,7 +436,6 @@
                     </div>
                 </div>
 
-                <!-- Órbita 6: Saturno con Anillo 3D + Titán -->
                 <div class="orbit saturn-orbit" data-orbit="saturno">
                     <div class="planet-anchor saturn-anchor" data-body="saturno">
                         <div class="planet-billboard saturn-system">
@@ -480,7 +451,6 @@
                     </div>
                 </div>
 
-                <!-- Órbita 7: Urano con Anillo Inclinado -->
                 <div class="orbit urano-orbit" data-orbit="urano">
                     <div class="planet-anchor" data-body="urano">
                         <div class="planet-billboard urano-system">
@@ -495,7 +465,6 @@
                     </div>
                 </div>
 
-                <!-- Órbita 8: Neptuno -->
                 <div class="orbit neptune-orbit" data-orbit="neptuno">
                     <div class="planet-anchor" data-body="neptuno">
                         <div class="planet-billboard">
@@ -509,12 +478,10 @@
                     </div>
                 </div>
 
-                <!-- Cinturón de Kuiper (borde exterior helado) -->
                 <div class="orbit kuiper-belt-orbit">
                     <div class="kuiper-belt"></div>
                 </div>
 
-                <!-- Órbita 9: Plutón (inclinada 14° en 3D) -->
                 <div class="pluto-tilt-plane">
                     <div class="orbit pluto-orbit" data-orbit="pluton">
                         <div class="planet-anchor" data-body="pluton">
@@ -530,7 +497,6 @@
                     </div>
                 </div>
 
-                <!-- Cometa Halley en vivo (órbita elíptica + cola antisolar dinámica) -->
                 <div class="halley-ellipse" aria-hidden="true"></div>
                 <div class="halley-anchor" id="halley-anchor" data-body="cometa">
                     <div class="halley-tail" id="halley-tail"></div>
@@ -541,7 +507,6 @@
                     </div>
                 </div>
 
-                <!-- Sonda Voyager 1 (Espacio Interestelar más allá de Plutón) -->
                 <div class="voyager-vector" aria-hidden="true"></div>
                 <div class="voyager-anchor" id="voyager-anchor" data-body="voyager">
                     <div class="planet-billboard">
@@ -556,7 +521,6 @@
         </div>
     </main>
 
-    <!-- MODAL DE INSPECCIÓN MINIMALISTA -->
     <div class="zoom-overlay" id="zoom-overlay" role="dialog" aria-modal="true" aria-labelledby="info-title">
         <button class="back-btn" onclick="closeZoom()" title="Volver al mapa (Esc)" aria-label="Volver al mapa">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -564,7 +528,7 @@
                 <polyline points="12 19 5 12 12 5"></polyline>
             </svg>
         </button>
-        
+
         <div class="interactive-viewer">
             <div class="image-viewer-3d" id="image-viewer-3d" onclick="rotateImage()">
                 <img id="current-cosmic-img" src="" alt="Cuerpo Celeste" decoding="async">
@@ -617,7 +581,6 @@
                     </button>
                 </div>
 
-                <!-- Pestaña 1: Resumen -->
                 <div class="tab-content active" id="tab-general">
                     <p id="info-text">Información detallada...</p>
                     <div class="object-data">
@@ -637,7 +600,6 @@
                     </div>
                 </div>
 
-                <!-- Pestaña 2: Física -->
                 <div class="tab-content" id="tab-physics">
                     <div class="object-data">
                         <div class="stat-chip">
@@ -670,7 +632,6 @@
                     </div>
                 </div>
 
-                <!-- Pestaña 3: Dato -->
                 <div class="tab-content" id="tab-exploration">
                     <p id="info-curiosity" class="curiosity-quote">...</p>
                 </div>

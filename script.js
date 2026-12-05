@@ -1,6 +1,3 @@
-// =====================================================================
-// BASE DE DATOS DEL COSMOS (ORBIT) - ASSETS LOCALES WEBP
-// =====================================================================
 const universeData = {
     sol: {
         title: "El Sol",
@@ -288,9 +285,6 @@ const universeData = {
     }
 };
 
-// =====================================================================
-// ESTADO GLOBAL Y UTILIDADES
-// =====================================================================
 let currentImgIndex = 0;
 let imgRotationAngle = 0;
 let activeObjId = '';
@@ -316,9 +310,6 @@ function isModalOpen() {
     return document.getElementById('zoom-overlay').classList.contains('active');
 }
 
-// =====================================================================
-// SIDEBAR Y POPOVER DE CAPAS
-// =====================================================================
 function toggleSidebar() {
     document.getElementById('sidebar').classList.toggle('open');
 }
@@ -330,7 +321,6 @@ function toggleLayersPopover() {
     btn.classList.toggle('active', isOpen);
 }
 
-// Cerrar popovers al hacer clic fuera
 document.addEventListener('click', (e) => {
     const popover = document.getElementById('layers-popover');
     if (popover.classList.contains('open') && !e.target.closest('#dock-wrapper')) {
@@ -344,9 +334,6 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// =====================================================================
-// ESTADO ORBITAL, VELOCIDAD Y RELOJ COMPACTO
-// =====================================================================
 let isPaused = false;
 function togglePause() {
     isPaused = !isPaused;
@@ -364,9 +351,6 @@ function togglePause() {
     }
 }
 
-// =====================================================================
-// EFEMÉRIDES J2000 (POSICIONES REALES + VIAJE EN EL TIEMPO)
-// =====================================================================
 const ephemerisJ2000 = {
     mercurio: { dur: 7,   au: 0.387,  L0: 252.25, n: 4.09233445 },
     venus:    { dur: 14,  au: 0.723,  L0: 181.98, n: 1.60213034 },
@@ -422,7 +406,7 @@ function applyOrbitPhasesForDate(dateMs) {
 function syncHalleyForDate(dateMs) {
     const daysSince1986 = (dateMs - HALLEY_PERIHELION_1986) / 86400000;
     const frac = ((daysSince1986 / HALLEY_PERIOD_DAYS) % 1 + 1) % 1;
-    // En nuestra elipse, theta = Math.PI corresponde al perihelio más cercano al Sol
+
     halleyTheta = (Math.PI + frac * Math.PI * 2) % (Math.PI * 2);
     if (typeof updateHalley === 'function') updateHalley(0);
 }
@@ -503,9 +487,6 @@ function stopClock() {
 syncRealPositions(true);
 startClock();
 
-// =====================================================================
-// CÁMARA, DRAG (MOUSE & TÁCTIL) Y ZOOM
-// =====================================================================
 let currentCamX = 60;
 let currentCamZ = -12;
 let currentZoom = 1.0;
@@ -550,7 +531,6 @@ function resetCameraView() {
     setCamera('3d', document.querySelector('.cam-btn[data-cam="3d"]'));
 }
 
-// Click & Drag + Táctil
 let isDragging = false;
 let startX = 0, startY = 0;
 let hasDragged = false;
@@ -606,7 +586,6 @@ stageEl.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY, e.t
 window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
 window.addEventListener('mouseup', endDrag);
 
-// Soporte táctil: 1 dedo para rotar 3D, 2 dedos para pinch-to-zoom
 let pinchStartDist = 0;
 let pinchStartZoom = 1;
 
@@ -655,9 +634,6 @@ window.addEventListener('wheel', (e) => {
     adjustZoom(zoomDelta);
 }, { passive: false });
 
-// =====================================================================
-// SEGUIMIENTO DE PLANETA EN ÓRBITA (FOLLOW CAMERA)
-// =====================================================================
 let followedBodyId = null;
 let followRafId = null;
 let currentPanX = 0;
@@ -733,9 +709,6 @@ function stopFollow(resetPan = true) {
     if (resetPan) setPan(0, 0, true);
 }
 
-// =====================================================================
-// CAPAS VISUALES Y DESTINO ALEATORIO
-// =====================================================================
 let meteorsEnabled = true;
 let parallaxEnabled = true;
 
@@ -768,7 +741,6 @@ function toggleLayerBtn(layer, btn) {
     }
 }
 
-// Modo Solo Cosmos (ocultar / mostrar HUD)
 function toggleZenMode() {
     const active = document.body.classList.toggle('zen-mode');
     if (active) {
@@ -778,7 +750,6 @@ function toggleZenMode() {
     }
 }
 
-// Pantalla Completa
 function toggleFullscreen() {
     if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen?.().catch(() => {});
@@ -808,9 +779,6 @@ function selectRandomObject() {
     selectObject(randomKey);
 }
 
-// =====================================================================
-// MODAL DE INSPECCIÓN Y PESTAÑAS
-// =====================================================================
 function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -842,7 +810,6 @@ function selectObject(id) {
     const data = universeData[id];
     if (!data) return;
 
-    // Si el medidor de distancias está activo, seleccionar cuerpo para medir
     if (measureMode && data.orbitable) {
         pickMeasureBody(id);
         return;
@@ -929,9 +896,6 @@ function closeZoom() {
     resumeCanvasIfNeeded();
 }
 
-// =====================================================================
-// BUSCADOR EN TIEMPO REAL
-// =====================================================================
 function filterSearch() {
     const searchInput = document.getElementById('search-bar');
     const clearBtn = document.getElementById('search-clear-btn');
@@ -994,7 +958,6 @@ document.getElementById('search-bar').addEventListener('keydown', (e) => {
     }
 });
 
-// Atajos de teclado (Esc, Espacio, H Solo Cosmos, F Pantalla Completa, M Medidor)
 window.addEventListener('keydown', (e) => {
     const activeTag = document.activeElement?.tagName;
     if (e.key === 'Escape') {
@@ -1027,9 +990,6 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
-// =====================================================================
-// MEDIDOR HOLOGRÁFICO DE DISTANCIA REAL Y TIEMPO-LUZ
-// =====================================================================
 const measureCanvas = document.getElementById('measure-canvas');
 const mCtx = measureCanvas.getContext('2d');
 const measureBannerEl = document.getElementById('measure-banner');
@@ -1089,7 +1049,7 @@ function getHelioPositionAU(id, dateMs) {
         return { x: e.x + 0.00000273, y: e.y };
     }
     if (id === 'cometa') {
-        // Aproximación kepleriana de Halley (a=17.83 UA, e=0.967)
+
         const a = 17.83;
         const e = 0.967;
         const r = (a * (1 - e * e)) / (1 - e * Math.cos(halleyTheta));
@@ -1185,14 +1145,12 @@ function drawMeasureOverlay(t) {
 
     drawReticle(x2, y2);
 
-    // Línea láser holográfica animada entre ambos cuerpos
     mCtx.save();
     const grad = mCtx.createLinearGradient(x1, y1, x2, y2);
     grad.addColorStop(0, 'rgba(0, 255, 204, 0.9)');
     grad.addColorStop(0.5, 'rgba(0, 195, 255, 0.95)');
     grad.addColorStop(1, 'rgba(0, 255, 204, 0.9)');
 
-    // Resplandor exterior
     mCtx.strokeStyle = 'rgba(0, 225, 255, 0.22)';
     mCtx.lineWidth = 6;
     mCtx.beginPath();
@@ -1200,7 +1158,6 @@ function drawMeasureOverlay(t) {
     mCtx.lineTo(x2, y2);
     mCtx.stroke();
 
-    // Núcleo discontinuo animado
     mCtx.strokeStyle = grad;
     mCtx.lineWidth = 1.6;
     mCtx.setLineDash([7, 5]);
@@ -1212,9 +1169,6 @@ function drawMeasureOverlay(t) {
     mCtx.restore();
 }
 
-// =====================================================================
-// PARALLAX 3D BAJO DEMANDA
-// =====================================================================
 let targetTiltX = 0, targetTiltY = 0;
 let currentTiltX = 0, currentTiltY = 0;
 let starParallaxX = 0, starParallaxY = 0;
@@ -1244,10 +1198,10 @@ function stepParallax() {
 
 window.addEventListener('mousemove', (e) => {
     if (!parallaxEnabled || isDragging || isModalOpen()) return;
-    
+
     const normX = (e.clientX / window.innerWidth) - 0.5;
     const normY = (e.clientY / window.innerHeight) - 0.5;
-    
+
     targetTiltX = normX * 7;
     targetTiltY = -normY * 5;
 
@@ -1256,9 +1210,6 @@ window.addEventListener('mousemove', (e) => {
     }
 }, { passive: true });
 
-// =====================================================================
-// TOOLTIP HOLOGRÁFICO
-// =====================================================================
 const tooltip = document.getElementById('planet-tooltip');
 const tooltipName = document.getElementById('tooltip-name');
 const tooltipType = document.getElementById('tooltip-type');
@@ -1287,9 +1238,6 @@ document.querySelectorAll('[data-tooltip-name]').forEach(el => {
     el.addEventListener('mouseleave', hideTooltip);
 });
 
-// =====================================================================
-// MOTOR ESTELAR REALISTA + BANDA VÍA LÁCTEA + COMETA HALLEY EN VIVO
-// =====================================================================
 const canvas = document.getElementById('space-canvas');
 const ctx = canvas.getContext('2d');
 const milkyWayCanvas = document.createElement('canvas');
@@ -1301,10 +1249,9 @@ let dpr = Math.min(window.devicePixelRatio || 1, 2);
 let cosmosRafId = null;
 let lastFrameTime = performance.now();
 
-// Cometa Halley: órbita elíptica real (a=365, b=175, foco desplazado 250px, inclinación -24°)
 const halleyAnchorEl = document.getElementById('halley-anchor');
 const halleyTailEl = document.getElementById('halley-tail');
-let halleyTheta = 1.85; // Inicia en cuadrante despejado luciendo su cola antisolar
+let halleyTheta = 1.85;
 
 function updateHalley(dtSec) {
     if (!halleyAnchorEl || !halleyTailEl) return;
@@ -1316,16 +1263,13 @@ function updateHalley(dtSec) {
     const cosT = Math.cos(tilt);
     const sinT = Math.sin(tilt);
 
-    // Coordenadas locales con el Sol en (0, 0)
     const lx = focusOffset + a * Math.cos(halleyTheta);
     const ly = b * Math.sin(halleyTheta);
 
-    // Rotar la elipse -24°
     const rx = lx * cosT - ly * sinT;
     const ry = lx * sinT + ly * cosT;
     const distFromSun = Math.max(95, Math.hypot(rx, ry));
 
-    // 2ª ley de Kepler aproximada: acelera al acercarse al perihelio
     if (!isPaused) {
         const angularVel = (26 / Math.pow(distFromSun, 1.28)) * currentSpeedMultiplier;
         halleyTheta = (halleyTheta + angularVel * dtSec) % (Math.PI * 2);
@@ -1335,7 +1279,6 @@ function updateHalley(dtSec) {
     const py = 480 + ry;
     halleyAnchorEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
 
-    // Cola luminosa apuntando estrictamente en dirección opuesta al Sol
     const antiSolarDeg = Math.atan2(ry, rx) * (180 / Math.PI);
     const proximity = Math.max(0, Math.min(1, 1 - (distFromSun - 115) / 500));
     const tailLen = 46 + proximity * 96;
@@ -1358,7 +1301,6 @@ function buildMilkyWayBuffer() {
     const bandLen = Math.hypot(width, height) * 1.15;
     const bandWidth = Math.max(220, Math.min(width, height) * 0.44);
 
-    // Banda principal tenue azul-índigo
     const mainGrad = mwCtx.createLinearGradient(0, -bandWidth, 0, bandWidth);
     mainGrad.addColorStop(0, 'rgba(10, 20, 48, 0)');
     mainGrad.addColorStop(0.32, 'rgba(18, 34, 72, 0.085)');
@@ -1368,7 +1310,6 @@ function buildMilkyWayBuffer() {
     mwCtx.fillStyle = mainGrad;
     mwCtx.fillRect(-bandLen / 2, -bandWidth, bandLen, bandWidth * 2);
 
-    // Nubes difusas de polvo galáctico muy sutiles
     for (let i = 0; i < 16; i++) {
         const nx = (Math.random() - 0.5) * bandLen * 0.82;
         const ny = (Math.random() - 0.5) * bandWidth * 0.55;
@@ -1383,7 +1324,6 @@ function buildMilkyWayBuffer() {
         mwCtx.fill();
     }
 
-    // Concentración de microestrellas a lo largo del plano galáctico
     for (let i = 0; i < 380; i++) {
         const sx = (Math.random() - 0.5) * bandLen;
         const spread = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
@@ -1416,11 +1356,11 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas, { passive: true });
 
 const spectralPalette = [
-    { core: '#ffffff', glow: '185, 222, 255' }, // Blanco-azulado (A/B)
-    { core: '#dbeeff', glow: '125, 195, 255' }, // Azul estelar (O/B)
-    { core: '#ffffff', glow: '220, 232, 255' }, // Blanco puro (F)
-    { core: '#fff5df', glow: '255, 224, 165' }, // Dorado suave (G)
-    { core: '#ffe2bd', glow: '255, 190, 125' }  // Ámbar cálido (K)
+    { core: '#ffffff', glow: '185, 222, 255' },
+    { core: '#dbeeff', glow: '125, 195, 255' },
+    { core: '#ffffff', glow: '220, 232, 255' },
+    { core: '#fff5df', glow: '255, 224, 165' },
+    { core: '#ffe2bd', glow: '255, 190, 125' }
 ];
 
 let stars = [];
@@ -1434,7 +1374,7 @@ function initStarField() {
         let layer, radius, depth, baseAlpha, hasGlow, hasCross;
 
         if (roll < 0.62) {
-            // Capa lejana: polvo estelar nítido
+
             layer = 0;
             radius = Math.random() * 0.55 + 0.35;
             depth = 0.25;
@@ -1442,7 +1382,7 @@ function initStarField() {
             hasGlow = false;
             hasCross = false;
         } else if (roll < 0.91) {
-            // Capa media: estrellas con centelleo orgánico y suave halo
+
             layer = 1;
             radius = Math.random() * 0.65 + 0.75;
             depth = 0.6;
@@ -1450,7 +1390,7 @@ function initStarField() {
             hasGlow = true;
             hasCross = false;
         } else {
-            // Capa cercana: estrellas brillantes con resplandor y destello de 4 puntas
+
             layer = 2;
             radius = Math.random() * 0.8 + 1.25;
             depth = 1.0;
@@ -1483,7 +1423,6 @@ function initStarField() {
 
 resizeCanvas();
 
-// Estrellas fugaces con estela degradada realista
 let meteors = [];
 function spawnMeteor() {
     if (!meteorsEnabled || document.hidden || isModalOpen()) return;
@@ -1563,13 +1502,11 @@ function renderCosmos(now) {
 
     ctx.clearRect(0, 0, width, height);
 
-    // Banda tenue de la Vía Láctea con ligero parallax
     ctx.drawImage(milkyWayCanvas, -starParallaxX * 0.12, -starParallaxY * 0.12, width, height);
 
     for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
 
-        // Deriva celeste continua y suave
         s.x += s.vx;
         s.y += s.vy;
         if (s.x > width + 20) s.x = -20;
@@ -1577,15 +1514,12 @@ function renderCosmos(now) {
         if (s.y > height + 20) s.y = -20;
         if (s.y < -20) s.y = height + 20;
 
-        // Parallax por capa de profundidad
         const px = s.x - starParallaxX * s.depth;
         const py = s.y - starParallaxY * s.depth;
 
-        // Centelleo sinusoidal orgánico
         const twinkle = 0.65 + 0.35 * Math.sin(t * s.twinkleSpeed + s.phase);
         const alpha = Math.max(0.12, Math.min(1, s.baseAlpha * twinkle));
 
-        // Resplandor radial luminoso
         if (s.hasGlow) {
             const glowRadius = s.radius * (s.layer === 2 ? 7.5 : 4.2);
             const grad = ctx.createRadialGradient(px, py, 0, px, py, glowRadius);
@@ -1598,12 +1532,10 @@ function renderCosmos(now) {
             ctx.fill();
         }
 
-        // Destello sutil en cruz para estrellas brillantes
         if (s.hasCross) {
             drawHeroCross(px, py, s.radius * (4.2 + twinkle * 2.2), alpha, s.glow);
         }
 
-        // Núcleo nítido de la estrella
         ctx.fillStyle = s.core;
         ctx.globalAlpha = alpha;
         ctx.beginPath();
@@ -1612,7 +1544,6 @@ function renderCosmos(now) {
         ctx.globalAlpha = 1;
     }
 
-    // Estrellas fugaces con estela degradada
     if (meteorsEnabled && meteors.length > 0) {
         for (let i = meteors.length - 1; i >= 0; i--) {
             const m = meteors[i];
@@ -1642,7 +1573,6 @@ function renderCosmos(now) {
             ctx.lineTo(tailX, tailY);
             ctx.stroke();
 
-            // Cabeza incandescente con halo
             const headGrad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 6);
             headGrad.addColorStop(0, `rgba(255, 255, 255, ${m.opacity})`);
             headGrad.addColorStop(1, 'rgba(120, 230, 255, 0)');
@@ -1662,20 +1592,15 @@ function resumeCanvasIfNeeded() {
     }
 }
 
-// =====================================================================
-// SUSPENSIÓN TOTAL EN SEGUNDO PLANO (0 % CONSUMO AL SALIR DE LA PESTAÑA)
-// =====================================================================
 let hiddenAtMs = null;
 
 function suspendSimulation() {
     if (hiddenAtMs === null) hiddenAtMs = Date.now();
     document.body.classList.add('tab-hidden');
 
-    // Detener todos los temporizadores JS
     stopClock();
     stopMeteorsTimer();
 
-    // Cancelar todos los bucles requestAnimationFrame activos
     if (cosmosRafId !== null) {
         cancelAnimationFrame(cosmosRafId);
         cosmosRafId = null;
@@ -1689,14 +1614,12 @@ function suspendSimulation() {
         followRafId = null;
     }
 
-    // Limpiar meteoros a medio recorrido para no congelarlos en pantalla
     meteors = [];
 }
 
 function resumeSimulation() {
     document.body.classList.remove('tab-hidden');
 
-    // Actualizar fecha, posiciones orbitales y Halley con el tiempo transcurrido
     if (hiddenAtMs !== null) {
         const elapsedSec = Math.max(0, (Date.now() - hiddenAtMs) / 1000);
         hiddenAtMs = null;
@@ -1707,7 +1630,6 @@ function resumeSimulation() {
             applyOrbitPhasesForDate(simDateMs);
             if (clockTextEl) clockTextEl.textContent = formatSimDate(simDateMs);
 
-            // Avanzar Halley de forma suave (acotado para evitar ciclos excesivos)
             const simSteps = Math.min(200, Math.ceil(elapsedSec * 4));
             const stepDt = Math.min(elapsedSec, 60) / simSteps;
             for (let i = 0; i < simSteps; i++) {
