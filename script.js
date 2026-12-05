@@ -365,7 +365,7 @@ setInterval(() => {
     const dtSec = Math.min(0.5, (now - lastClockTick) / 1000);
     lastClockTick = now;
 
-    if (isPaused || document.hidden || prefersReducedMotion) return;
+    if (isPaused || document.hidden) return;
 
     simEarthDays += dtSec * (365.25 / 22) * currentSpeedMultiplier;
     const years = Math.floor(simEarthDays / 365.25);

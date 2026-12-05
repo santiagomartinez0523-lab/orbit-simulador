@@ -128,6 +128,7 @@
             </button>
         </div>
 
+        <div class="control-panel-body">
         <div class="control-group">
             <label class="control-label">Exploración</label>
             <button class="ctrl-btn random-btn" onclick="selectRandomObject()" title="Explorar un cuerpo celeste aleatorio">
@@ -218,6 +219,7 @@
                 <input type="checkbox" id="toggle-parallax" checked onchange="toggleParallax(this.checked)">
             </div>
         </div>
+        </div>
     </aside>
 
     <!-- HUD INFERIOR IZQUIERDO: RELOJ ORBITAL Y ACCESOS RÁPIDOS -->
@@ -276,7 +278,7 @@
                 </div>
                 
                 <!-- Órbita 1: Mercurio -->
-                <div class="orbit mercury-orbit" style="--orbit-dur: 7s;">
+                <div class="orbit mercury-orbit">
                     <div class="planet-anchor" data-body="mercurio">
                         <div class="planet-billboard">
                             <div class="planet mercury sphere3d" onclick="stopPropagation(event); selectObject('mercurio')"
@@ -288,7 +290,7 @@
                 </div>
 
                 <!-- Órbita 2: Venus -->
-                <div class="orbit venus-orbit" style="--orbit-dur: 14s;">
+                <div class="orbit venus-orbit">
                     <div class="planet-anchor" data-body="venus">
                         <div class="planet-billboard">
                             <div class="planet venus sphere3d" onclick="stopPropagation(event); selectObject('venus')"
@@ -300,7 +302,7 @@
                 </div>
 
                 <!-- Órbita 3: Tierra y Luna -->
-                <div class="orbit earth-orbit" style="--orbit-dur: 22s;">
+                <div class="orbit earth-orbit">
                     <div class="planet-anchor earth-anchor" data-body="tierra">
                         <div class="planet-billboard">
                             <div class="planet earth sphere3d" onclick="stopPropagation(event); selectObject('tierra')"
@@ -309,7 +311,7 @@
                             <span class="planet-label">Tierra</span>
                         </div>
                         <!-- Órbita y Satélite Lunar -->
-                        <div class="moon-orbit" style="--orbit-dur: 3.5s;">
+                        <div class="moon-orbit">
                             <div class="planet-anchor moon-anchor" data-body="luna">
                                 <div class="planet-billboard">
                                     <div class="moon sphere3d" onclick="stopPropagation(event); selectObject('luna')"
@@ -323,7 +325,7 @@
                 </div>
 
                 <!-- Órbita 4: Marte -->
-                <div class="orbit mars-orbit" style="--orbit-dur: 32s;">
+                <div class="orbit mars-orbit">
                     <div class="planet-anchor" data-body="marte">
                         <div class="planet-billboard">
                             <div class="planet mars sphere3d" onclick="stopPropagation(event); selectObject('marte')"
@@ -334,19 +336,21 @@
                     </div>
                 </div>
 
-                <!-- Cinturón de Asteroides (Hit-box exacto solo en el anillo SVG) -->
-                <div class="orbit asteroid-belt-orbit" style="--orbit-dur: 46s;">
-                    <svg class="asteroid-belt-svg" viewBox="0 0 464 464" aria-label="Cinturón de Asteroides">
-                        <circle class="asteroid-belt-visual" cx="232" cy="232" r="222" fill="none"></circle>
-                        <circle class="asteroid-belt-hit" cx="232" cy="232" r="222" fill="none"
-                                onclick="stopPropagation(event); selectObject('asteroides')"
-                                data-tooltip-name="Cinturón de Asteroides"
-                                data-tooltip-type="Escombros Protoplanetarios (2.2 - 3.2 UA)"></circle>
-                    </svg>
+                <!-- Cinturón de Asteroides 3D puro CSS (nodos interactivos solo sobre el borde) -->
+                <div class="orbit asteroid-belt-orbit">
+                    <div class="asteroid-belt"></div>
+                    <div class="asteroid-node node-n" onclick="stopPropagation(event); selectObject('asteroides')"
+                         data-tooltip-name="Cinturón de Asteroides" data-tooltip-type="Escombros Protoplanetarios (2.2 - 3.2 UA)"></div>
+                    <div class="asteroid-node node-e" onclick="stopPropagation(event); selectObject('asteroides')"
+                         data-tooltip-name="Cinturón de Asteroides" data-tooltip-type="Escombros Protoplanetarios (2.2 - 3.2 UA)"></div>
+                    <div class="asteroid-node node-s" onclick="stopPropagation(event); selectObject('asteroides')"
+                         data-tooltip-name="Cinturón de Asteroides" data-tooltip-type="Escombros Protoplanetarios (2.2 - 3.2 UA)"></div>
+                    <div class="asteroid-node node-w" onclick="stopPropagation(event); selectObject('asteroides')"
+                         data-tooltip-name="Cinturón de Asteroides" data-tooltip-type="Escombros Protoplanetarios (2.2 - 3.2 UA)"></div>
                 </div>
 
                 <!-- Órbita 5: Júpiter -->
-                <div class="orbit jupiter-orbit" style="--orbit-dur: 58s;">
+                <div class="orbit jupiter-orbit">
                     <div class="planet-anchor" data-body="jupiter">
                         <div class="planet-billboard">
                             <div class="planet jupiter sphere3d" onclick="stopPropagation(event); selectObject('jupiter')"
@@ -358,7 +362,7 @@
                 </div>
 
                 <!-- Órbita 6: Saturno con Anillos 3D (sin duplicación) -->
-                <div class="orbit saturn-orbit" style="--orbit-dur: 84s;">
+                <div class="orbit saturn-orbit">
                     <div class="planet-anchor" data-body="saturno">
                         <div class="planet-billboard saturn-system">
                             <div class="saturn-ring"></div>
@@ -371,7 +375,7 @@
                 </div>
 
                 <!-- Órbita 7: Urano con Anillos Inclinados 3D -->
-                <div class="orbit urano-orbit" style="--orbit-dur: 118s;">
+                <div class="orbit urano-orbit">
                     <div class="planet-anchor" data-body="urano">
                         <div class="planet-billboard urano-system">
                             <div class="urano-ring"></div>
@@ -384,7 +388,7 @@
                 </div>
 
                 <!-- Órbita 8: Neptuno -->
-                <div class="orbit neptune-orbit" style="--orbit-dur: 155s;">
+                <div class="orbit neptune-orbit">
                     <div class="planet-anchor" data-body="neptuno">
                         <div class="planet-billboard">
                             <div class="planet neptune sphere3d" onclick="stopPropagation(event); selectObject('neptuno')"
