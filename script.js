@@ -332,6 +332,10 @@ document.addEventListener('click', (e) => {
         datePopover.classList.remove('open');
         document.getElementById('sim-clock').classList.remove('active');
     }
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar && sidebar.classList.contains('open') && !e.target.closest('#sidebar') && !e.target.closest('#sidebar-toggle') && !e.target.closest('.search-container')) {
+        sidebar.classList.remove('open');
+    }
 });
 
 let isPaused = false;
@@ -503,6 +507,7 @@ startClock();
 let currentCamX = 60;
 let currentCamZ = -12;
 let currentZoom = 1.0;
+let currentBaseScale = 0.92;
 
 const cameraPresets = {
     '3d': { x: 60, z: -12 },
@@ -521,6 +526,7 @@ function applyCamera(smooth = false) {
     document.documentElement.style.setProperty('--cam-x', `${currentCamX.toFixed(1)}deg`);
     document.documentElement.style.setProperty('--cam-z', `${currentCamZ.toFixed(1)}deg`);
     document.documentElement.style.setProperty('--zoom-level', currentZoom.toFixed(2));
+    document.documentElement.style.setProperty('--total-scale', (currentZoom * currentBaseScale).toFixed(3));
 }
 
 function setCamera(type, btn) {
@@ -1441,10 +1447,12 @@ function updateResponsiveScale() {
     const isNarrow = vw <= 740;
     const isShortLandscape = vh <= 500 && vw > vh;
     const reservedH = isShortLandscape ? 115 : (isNarrow ? 195 : 145);
-    const fitW = (vw - (vw <= 540 ? 18 : 36)) / 1090;
+    const orbitSpan = vw <= 540 ? 1280 : (isNarrow ? 1180 : 1100);
+    const fitW = (vw - (vw <= 540 ? 20 : 36)) / orbitSpan;
     const fitH = (vh - reservedH) / 700;
-    const scale = Math.max(0.28, Math.min(1.02, Math.min(fitW, fitH)));
-    document.documentElement.style.setProperty('--base-scale', scale.toFixed(3));
+    currentBaseScale = Math.max(0.24, Math.min(1.02, Math.min(fitW, fitH)));
+    document.documentElement.style.setProperty('--base-scale', currentBaseScale.toFixed(3));
+    document.documentElement.style.setProperty('--total-scale', (currentZoom * currentBaseScale).toFixed(3));
 }
 
 function resizeCanvas() {
