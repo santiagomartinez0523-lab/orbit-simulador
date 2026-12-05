@@ -384,7 +384,7 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
 }
 
 /* ==========================================================================
-   RELOJ ORBITAL MINIMALISTA
+   RELOJ ORBITAL CON FECHA REAL Y MODO SOLO COSMOS (ZEN)
    ========================================================================== */
 .sim-clock {
     position: fixed;
@@ -398,12 +398,19 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
     background: rgba(7, 11, 22, 0.74);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 999px;
     font-size: 11.5px;
     font-weight: 600;
-    color: #b7cde4;
+    color: #c2d7ec;
     font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, opacity 0.35s ease;
+}
+
+.sim-clock:hover {
+    border-color: rgba(0, 255, 204, 0.45);
+    color: #00ffcc;
 }
 
 .sim-clock-dot {
@@ -417,6 +424,49 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
 .orbits-paused .sim-clock-dot {
     background: #ff3c5a;
     box-shadow: 0 0 8px #ff3c5a;
+}
+
+/* Modo Solo Cosmos (oculta todo el HUD dejando solo un icono discreto) */
+.zen-restore-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(7, 11, 22, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #00ffcc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 175;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+body.zen-mode .zen-restore-btn {
+    opacity: 0.32;
+    pointer-events: auto;
+}
+
+body.zen-mode .zen-restore-btn:hover {
+    opacity: 1;
+    transform: scale(1.08);
+    background: rgba(0, 255, 204, 0.18);
+}
+
+body.zen-mode .search-container,
+body.zen-mode .floating-catalog-btn,
+body.zen-mode .sim-clock,
+body.zen-mode .dock-wrapper,
+body.zen-mode .follow-banner,
+body.zen-mode .sidebar,
+body.zen-mode .planet-label {
+    opacity: 0 !important;
+    pointer-events: none !important;
 }
 
 /* ==========================================================================
@@ -617,18 +667,27 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
 
 .orbits-paused .orbit,
 .orbits-paused .moon-orbit,
-.orbits-paused .planet-anchor {
+.orbits-paused .mini-moon-orbit,
+.orbits-paused .planet-anchor,
+.orbits-paused .planet-shade {
     animation-play-state: paused !important;
 }
 
 .hide-orbits .orbit,
-.hide-orbits .moon-orbit {
+.hide-orbits .moon-orbit,
+.hide-orbits .mini-moon-orbit,
+.hide-orbits .halley-ellipse {
     border-color: transparent !important;
 }
 
-.hide-orbits .asteroid-belt {
+.hide-orbits .asteroid-belt,
+.hide-orbits .kuiper-belt {
     border-color: transparent !important;
     box-shadow: none !important;
+}
+
+.hide-trails .orbit[data-orbit]::before {
+    opacity: 0 !important;
 }
 
 .hide-labels .planet-label {
@@ -637,19 +696,55 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
 }
 
 /* ==========================================================================
-   ESFERAS PLANETARIAS CON BILLBOARDING 3D REAL
+   ESFERAS PLANETARIAS CON BILLBOARDING 3D Y SOMBRA DÍA/NOCHE SOLAR
    ========================================================================== */
 .sphere3d {
+    position: relative;
+    overflow: hidden;
     display: block;
     flex-shrink: 0;
     border-radius: 50%;
     background-size: 108%;
     background-position: center;
     background-repeat: no-repeat;
-    box-shadow: inset -4px -4px 10px rgba(0, 0, 0, 0.8), 0 0 12px rgba(255, 255, 255, 0.14);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.14);
     cursor: pointer;
     pointer-events: auto;
     transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Capa de iluminación día/noche que gira en sincronía con la órbita (cara iluminada hacia el Sol) */
+.planet-shade {
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        rgba(1, 3, 12, 0.84) 0%,
+        rgba(1, 3, 12, 0.48) 38%,
+        rgba(0, 0, 0, 0) 64%,
+        rgba(255, 244, 214, 0.22) 100%
+    );
+}
+
+/* Estela orbital luminosa detrás de cada planeta (GPU pure CSS) */
+.orbit[data-orbit]::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg 235deg,
+        rgba(var(--trail-rgb, 0, 210, 255), 0.06) 265deg,
+        rgba(var(--trail-rgb, 0, 210, 255), 0.65) 356deg,
+        transparent 360deg
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+    transition: opacity 0.3s ease;
 }
 
 .sun-anchor {
@@ -757,57 +852,63 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
     opacity: 0.72;
 }
 
-/* Planetas, órbitas y desfases iniciales */
+/* Planetas, órbitas, sombras solares y colores de estela */
 .mercury-orbit {
     width: 146px; height: 146px;
+    --trail-rgb: 195, 180, 165;
     animation: orbitSpin calc(7s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-1.8s / var(--orbit-speed-multiplier, 1));
 }
 .mercury-orbit > .planet-anchor {
     animation: counterOrbitSpin calc(7s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-1.8s / var(--orbit-speed-multiplier, 1));
+}
+.mercury-orbit .planet-shade {
+    animation: shadeSpin calc(7s / var(--orbit-speed-multiplier, 1)) linear infinite;
 }
 .mercury {
     width: 16px; height: 16px;
     background-color: #8c827a;
-    box-shadow: inset -3px -3px 6px rgba(0,0,0,0.82), 0 0 8px rgba(200, 180, 150, 0.42);
+    box-shadow: 0 0 8px rgba(200, 180, 150, 0.35);
 }
 
 .venus-orbit {
     width: 214px; height: 214px;
+    --trail-rgb: 255, 190, 95;
     animation: orbitSpin calc(14s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-5.2s / var(--orbit-speed-multiplier, 1));
 }
 .venus-orbit > .planet-anchor {
     animation: counterOrbitSpin calc(14s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-5.2s / var(--orbit-speed-multiplier, 1));
+}
+.venus-orbit .planet-shade {
+    animation: shadeSpin calc(14s / var(--orbit-speed-multiplier, 1)) linear infinite;
 }
 .venus {
     width: 24px; height: 24px;
     background-color: #d48938;
-    box-shadow: inset -4px -4px 8px rgba(0,0,0,0.82), 0 0 10px rgba(255, 180, 70, 0.45);
+    box-shadow: 0 0 10px rgba(255, 180, 70, 0.42);
 }
 
 .earth-orbit {
     width: 294px; height: 294px;
+    --trail-rgb: 55, 195, 255;
     animation: orbitSpin calc(22s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-12.5s / var(--orbit-speed-multiplier, 1));
 }
 .earth-orbit > .planet-anchor {
     animation: counterOrbitSpin calc(22s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-12.5s / var(--orbit-speed-multiplier, 1));
+}
+.earth-orbit .planet-shade {
+    animation: shadeSpin calc(22s / var(--orbit-speed-multiplier, 1)) linear infinite;
 }
 .earth {
     width: 28px; height: 28px;
     background-color: #0c356a;
-    box-shadow: inset -4px -4px 8px rgba(0,0,0,0.84), 0 0 14px rgba(0, 180, 255, 0.55);
+    box-shadow: 0 0 14px rgba(0, 180, 255, 0.52);
 }
 
 .moon-orbit {
     position: absolute;
     top: 0; left: 0;
     width: 58px; height: 58px;
-    border: 1px dashed rgba(255, 255, 255, 0.24);
+    border: 1px dashed rgba(255, 255, 255, 0.22);
     border-radius: 50%;
     transform: translate(-50%, -50%);
     transform-style: preserve-3d;
@@ -826,17 +927,19 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
 
 .mars-orbit {
     width: 384px; height: 384px;
+    --trail-rgb: 255, 105, 65;
     animation: orbitSpin calc(32s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-22s / var(--orbit-speed-multiplier, 1));
 }
 .mars-orbit > .planet-anchor {
     animation: counterOrbitSpin calc(32s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-22s / var(--orbit-speed-multiplier, 1));
+}
+.mars-orbit .planet-shade {
+    animation: shadeSpin calc(32s / var(--orbit-speed-multiplier, 1)) linear infinite;
 }
 .mars {
     width: 22px; height: 22px;
     background-color: #b83a1d;
-    box-shadow: inset -3px -3px 7px rgba(0,0,0,0.82), 0 0 10px rgba(255, 90, 45, 0.48);
+    box-shadow: 0 0 10px rgba(255, 90, 45, 0.45);
 }
 
 .asteroid-belt-orbit {
@@ -872,35 +975,79 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
 .asteroid-node.node-s { top: 100%; left: 50%; }
 .asteroid-node.node-w { top: 50%; left: 0; }
 
+/* Júpiter + Lunas Galileanas (Ío, Europa, Ganimedes) */
 .jupiter-orbit {
     width: 566px; height: 566px;
+    --trail-rgb: 235, 185, 130;
     animation: orbitSpin calc(58s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-16s / var(--orbit-speed-multiplier, 1));
 }
 .jupiter-orbit > .planet-anchor {
     animation: counterOrbitSpin calc(58s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-16s / var(--orbit-speed-multiplier, 1));
+}
+.jupiter-orbit .planet-shade {
+    animation: shadeSpin calc(58s / var(--orbit-speed-multiplier, 1)) linear infinite;
 }
 .jupiter {
     width: 48px; height: 48px;
     background-color: #a67c52;
-    box-shadow: inset -7px -7px 14px rgba(0,0,0,0.84), 0 0 16px rgba(212, 163, 115, 0.45);
+    box-shadow: 0 0 16px rgba(212, 163, 115, 0.42);
 }
 
+.mini-moon-orbit {
+    position: absolute;
+    top: 0; left: 0;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transform-style: preserve-3d;
+}
+
+.mini-moon {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.io-orbit {
+    width: 68px; height: 68px;
+    animation: orbitSpin calc(2.4s / var(--orbit-speed-multiplier, 1)) linear infinite;
+}
+.io-moon { width: 4.5px; height: 4.5px; background: #ffd86b; box-shadow: 0 0 6px #ffbe3b; }
+
+.europa-orbit {
+    width: 82px; height: 82px;
+    animation: orbitSpin calc(3.8s / var(--orbit-speed-multiplier, 1)) linear infinite;
+    animation-delay: -1.3s;
+}
+.europa-moon { width: 4px; height: 4px; background: #e3f3ff; box-shadow: 0 0 6px #9fd8ff; }
+
+.ganymede-orbit {
+    width: 98px; height: 98px;
+    animation: orbitSpin calc(5.6s / var(--orbit-speed-multiplier, 1)) linear infinite;
+    animation-delay: -2.9s;
+}
+.ganymede-moon { width: 5px; height: 5px; background: #c9bfb4; box-shadow: 0 0 6px rgba(210, 200, 190, 0.8); }
+
+/* Saturno + Anillos 3D + Titán */
 .saturn-orbit {
     width: 706px; height: 706px;
+    --trail-rgb: 240, 218, 160;
     animation: orbitSpin calc(84s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-50s / var(--orbit-speed-multiplier, 1));
 }
 .saturn-orbit > .planet-anchor {
     animation: counterOrbitSpin calc(84s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-50s / var(--orbit-speed-multiplier, 1));
+}
+.saturn-orbit .planet-shade {
+    animation: shadeSpin calc(84s / var(--orbit-speed-multiplier, 1)) linear infinite;
 }
 .saturn {
     width: 38px; height: 38px;
     background-color: #d6bc84;
     background-size: 100%;
-    box-shadow: inset -5px -5px 11px rgba(0,0,0,0.82), 0 0 14px rgba(238, 215, 161, 0.45);
+    box-shadow: 0 0 14px rgba(238, 215, 161, 0.42);
     position: relative;
     z-index: 2;
 }
@@ -915,19 +1062,28 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
     pointer-events: none;
 }
 
+.titan-orbit {
+    width: 108px; height: 108px;
+    animation: orbitSpin calc(6.5s / var(--orbit-speed-multiplier, 1)) linear infinite;
+}
+.titan-moon { width: 5.5px; height: 5.5px; background: #f2aa52; box-shadow: 0 0 7px rgba(242, 170, 82, 0.85); }
+
+/* Urano + Anillo Inclinado */
 .urano-orbit {
     width: 830px; height: 830px;
+    --trail-rgb: 125, 235, 250;
     animation: orbitSpin calc(118s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-92s / var(--orbit-speed-multiplier, 1));
 }
 .urano-orbit > .planet-anchor {
     animation: counterOrbitSpin calc(118s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-92s / var(--orbit-speed-multiplier, 1));
+}
+.urano-orbit .planet-shade {
+    animation: shadeSpin calc(118s / var(--orbit-speed-multiplier, 1)) linear infinite;
 }
 .urano {
     width: 30px; height: 30px;
     background-color: #8ae5f2;
-    box-shadow: inset -4px -4px 9px rgba(0,0,0,0.8), 0 0 14px rgba(125, 227, 244, 0.52);
+    box-shadow: 0 0 14px rgba(125, 227, 244, 0.5);
     position: relative;
     z-index: 2;
 }
@@ -942,19 +1098,118 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
     pointer-events: none;
 }
 
+/* Neptuno */
 .neptune-orbit {
     width: 948px; height: 948px;
+    --trail-rgb: 80, 145, 255;
     animation: orbitSpin calc(155s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-45s / var(--orbit-speed-multiplier, 1));
 }
 .neptune-orbit > .planet-anchor {
     animation: counterOrbitSpin calc(155s / var(--orbit-speed-multiplier, 1)) linear infinite;
-    animation-delay: calc(-45s / var(--orbit-speed-multiplier, 1));
+}
+.neptune-orbit .planet-shade {
+    animation: shadeSpin calc(155s / var(--orbit-speed-multiplier, 1)) linear infinite;
 }
 .neptune {
     width: 29px; height: 29px;
     background-color: #2f5be8;
-    box-shadow: inset -4px -4px 9px rgba(0,0,0,0.82), 0 0 15px rgba(65, 130, 255, 0.62);
+    box-shadow: 0 0 15px rgba(65, 130, 255, 0.6);
+}
+
+/* Cinturón de Kuiper exterior */
+.kuiper-belt-orbit {
+    width: 1030px; height: 1030px;
+    border: none;
+    pointer-events: none;
+    animation: orbitSpin calc(260s / var(--orbit-speed-multiplier, 1)) linear infinite;
+    z-index: 2;
+}
+.kuiper-belt {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    border: 14px dotted rgba(130, 175, 225, 0.12);
+    pointer-events: none;
+}
+
+/* Plutón con órbita inclinada 14° en 3D */
+.pluto-tilt-plane {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateY(14deg) rotateX(6deg);
+    pointer-events: none;
+}
+.pluto-orbit {
+    width: 1068px; height: 1068px;
+    --trail-rgb: 210, 185, 160;
+    border-color: rgba(185, 165, 215, 0.16);
+    animation: orbitSpin calc(220s / var(--orbit-speed-multiplier, 1)) linear infinite;
+}
+.pluto-orbit::before {
+    opacity: 0.45;
+}
+.pluto-orbit > .planet-anchor {
+    animation: counterOrbitSpin calc(220s / var(--orbit-speed-multiplier, 1)) linear infinite;
+}
+.pluto-orbit .planet-shade {
+    animation: shadeSpin calc(220s / var(--orbit-speed-multiplier, 1)) linear infinite;
+}
+.pluto {
+    width: 14px; height: 14px;
+    background-color: #c8b39e;
+    box-shadow: 0 0 8px rgba(215, 195, 175, 0.45);
+}
+
+/* Cometa Halley en órbita elíptica + cola antisolar luminosa */
+.halley-ellipse {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 730px; height: 350px;
+    border: 1px dashed rgba(120, 230, 255, 0.16);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotateZ(-24deg) translateX(250px);
+    pointer-events: none;
+    transition: border-color 0.3s ease;
+}
+
+.halley-anchor {
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 0;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    z-index: 30;
+}
+
+.halley-tail {
+    position: absolute;
+    top: -4px; left: 0;
+    width: 85px; height: 8px;
+    transform-origin: 0% 50%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(220, 250, 255, 0.92) 0%, rgba(70, 210, 255, 0.45) 40%, rgba(0, 150, 255, 0) 100%);
+    filter: blur(1px);
+    pointer-events: none;
+}
+
+.halley-head {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 25%, #7deeff 65%, rgba(0, 200, 255, 0) 100%);
+    box-shadow: 0 0 12px #7deeff, 0 0 24px rgba(0, 220, 255, 0.75);
+    cursor: pointer;
+    pointer-events: auto;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.halley-head:hover {
+    transform: scale(1.6);
+}
+
+.label-halley {
+    color: #9beeff;
+    border-color: rgba(120, 230, 255, 0.25);
 }
 
 @keyframes orbitSpin {
@@ -965,6 +1220,11 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
 @keyframes counterOrbitSpin {
     0% { transform: translate(-50%, -50%) rotateZ(0deg); }
     100% { transform: translate(-50%, -50%) rotateZ(-360deg); }
+}
+
+@keyframes shadeSpin {
+    0% { transform: rotateZ(0deg); }
+    100% { transform: rotateZ(360deg); }
 }
 
 /* ==========================================================================

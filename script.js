@@ -173,6 +173,22 @@ const universeData = {
             { src: "assets/modal/neptuno-clouds.webp", wide: false }
         ]
     },
+    pluton: {
+        title: "Plutón",
+        type: "Planeta Enano (Kuiper)",
+        text: "Un mundo helado en el Cinturón de Kuiper con una órbita excéntrica e inclinada 17°. La sonda New Horizons reveló glaciares de nitrógeno, montañas de hielo de agua y una tenue atmósfera azulada.",
+        dist: "39.5 UA (5,906M km)",
+        temp: "-229 °C promedio",
+        mass: "1.303 × 10²² kg",
+        diameter: "2,377 km",
+        gravity: "0.62 m/s² (0.06g)",
+        period: "248 años",
+        curiosity: "Su rasgo más famoso es la región Tombaugh, una gigantesca llanura helada de nitrógeno con forma de corazón de más de 1,500 km de ancho.",
+        orbitable: true,
+        images: [
+            { src: "assets/modal/pluton-photo.webp", wide: false }
+        ]
+    },
     agujero: {
         title: "Sagitario A*",
         type: "Agujero Negro Supermasivo",
@@ -192,15 +208,15 @@ const universeData = {
     cometa: {
         title: "Cometa 1P/Halley",
         type: "Cometa Periódico",
-        text: "Un núcleo helado de agua, metano y amoníaco. Al acercarse al Sol, la radiación sublima sus hielos formando enormes colas luminosas de gas y polvo.",
+        text: "Un núcleo helado de agua, metano y amoníaco. Al acercarse al Sol, la radiación sublima sus hielos formando enormes colas luminosas que siempre apuntan en sentido contrario al Sol.",
         dist: "0.58 a 35 UA",
         temp: "-200 °C a 77 °C",
         mass: "2.2 × 10¹⁴ kg",
         diameter: "11 km",
         gravity: "0.001 m/s²",
         period: "75 - 76 años",
-        curiosity: "Es el único cometa visible a simple vista que una persona puede ver dos veces en su vida. Regresará en 2061.",
-        orbitable: false,
+        curiosity: "Es el único cometa visible a simple vista que una persona puede ver dos veces en su vida. Regresará al perihelio en el año 2061.",
+        orbitable: true,
         images: [
             { src: "assets/modal/cometa-photo.webp", wide: true }
         ]
@@ -310,17 +326,64 @@ function togglePause() {
     }
 }
 
+// =====================================================================
+// EFEMÉRIDES J2000 (POSICIONES REALES DE HOY) Y RELOJ DE FECHA REAL
+// =====================================================================
+const ephemerisJ2000 = {
+    mercurio: { dur: 7,   L0: 252.25, n: 4.09233445 },
+    venus:    { dur: 14,  L0: 181.98, n: 1.60213034 },
+    tierra:   { dur: 22,  L0: 100.46, n: 0.98560912 },
+    marte:    { dur: 32,  L0: 355.45, n: 0.52403295 },
+    jupiter:  { dur: 58,  L0: 34.40,  n: 0.08309121 },
+    saturno:  { dur: 84,  L0: 49.94,  n: 0.03345965 },
+    urano:    { dur: 118, L0: 313.23, n: 0.01173129 },
+    neptuno:  { dur: 155, L0: 304.88, n: 0.00598106 },
+    pluton:   { dur: 220, L0: 238.93, n: 0.00397526 }
+};
+
+const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
+let simDateMs = Date.now();
+let lastClockTick = performance.now();
+const clockTextEl = document.getElementById('sim-clock-text');
+
+function formatSimDate(ms) {
+    const d = new Date(ms);
+    return `${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function applyOrbitPhasesForDate(dateMs) {
+    const daysSinceJ2000 = (dateMs - J2000_MS) / 86400000;
+    Object.entries(ephemerisJ2000).forEach(([key, cfg]) => {
+        const orbitEl = document.querySelector(`.orbit[data-orbit="${key}"]`);
+        if (!orbitEl) return;
+        const anchorEl = orbitEl.querySelector(':scope > .planet-anchor');
+        const shadeEl = orbitEl.querySelector('.planet-shade');
+
+        const lonDeg = ((cfg.L0 + cfg.n * daysSinceJ2000) % 360 + 360) % 360;
+        const phase = lonDeg / 360;
+        const delaySec = -(cfg.dur * phase) / currentSpeedMultiplier;
+        const delayStr = `${delaySec.toFixed(3)}s`;
+
+        orbitEl.style.animationDelay = delayStr;
+        if (anchorEl) anchorEl.style.animationDelay = delayStr;
+        if (shadeEl) shadeEl.style.animationDelay = delayStr;
+    });
+}
+
+function syncRealPositions(resetDate = true) {
+    if (resetDate) simDateMs = Date.now();
+    applyOrbitPhasesForDate(simDateMs);
+    if (clockTextEl) clockTextEl.textContent = formatSimDate(simDateMs);
+}
+
 function cycleSpeed() {
     speedIndex = (speedIndex + 1) % speedSteps.length;
     currentSpeedMultiplier = speedSteps[speedIndex];
     document.documentElement.style.setProperty('--orbit-speed-multiplier', currentSpeedMultiplier);
     document.getElementById('speed-label').textContent = `${currentSpeedMultiplier}x`;
+    applyOrbitPhasesForDate(simDateMs);
 }
-
-// Reloj orbital calibrado a la órbita terrestre (22 s reales a 1x = 365.25 días)
-let simEarthDays = 0;
-let lastClockTick = performance.now();
-const clockTextEl = document.getElementById('sim-clock-text');
 
 setInterval(() => {
     const now = performance.now();
@@ -329,13 +392,14 @@ setInterval(() => {
 
     if (isPaused || document.hidden) return;
 
-    simEarthDays += dtSec * (365.25 / 22) * currentSpeedMultiplier;
-    const years = Math.floor(simEarthDays / 365.25);
-    const days = Math.floor(simEarthDays % 365.25);
+    const deltaDays = dtSec * (365.25 / 22) * currentSpeedMultiplier;
+    simDateMs += deltaDays * 86400000;
     if (clockTextEl) {
-        clockTextEl.textContent = `${years}a · ${days}d`;
+        clockTextEl.textContent = formatSimDate(simDateMs);
     }
 }, 120);
+
+syncRealPositions(true);
 
 // =====================================================================
 // CÁMARA, DRAG (MOUSE & TÁCTIL) Y ZOOM
@@ -439,18 +503,45 @@ stageEl.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY, e.t
 window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
 window.addEventListener('mouseup', endDrag);
 
+// Soporte táctil: 1 dedo para rotar 3D, 2 dedos para pinch-to-zoom
+let pinchStartDist = 0;
+let pinchStartZoom = 1;
+
+function getTouchDist(t1, t2) {
+    return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+}
+
 stageEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+        isDragging = false;
+        pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+        pinchStartZoom = currentZoom;
+        return;
+    }
     if (e.touches.length !== 1) return;
     startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
 }, { passive: true });
 
 window.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchStartDist > 0 && !isModalOpen()) {
+        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        const scaleRatio = dist / pinchStartDist;
+        currentZoom = Math.max(0.45, Math.min(2.6, pinchStartZoom * scaleRatio));
+        applyCamera(false);
+        return;
+    }
     if (!isDragging || e.touches.length !== 1) return;
     moveDrag(e.touches[0].clientX, e.touches[0].clientY);
 }, { passive: true });
 
-window.addEventListener('touchend', endDrag);
-window.addEventListener('touchcancel', endDrag);
+window.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) pinchStartDist = 0;
+    endDrag();
+});
+window.addEventListener('touchcancel', () => {
+    pinchStartDist = 0;
+    endDrag();
+});
 
 window.addEventListener('wheel', (e) => {
     if (isModalOpen()) return;
@@ -549,6 +640,8 @@ function toggleLayerBtn(layer, btn) {
     const enabled = btn.classList.toggle('active');
     if (layer === 'orbits') {
         document.body.classList.toggle('hide-orbits', !enabled);
+    } else if (layer === 'trails') {
+        document.body.classList.toggle('hide-trails', !enabled);
     } else if (layer === 'labels') {
         document.body.classList.toggle('hide-labels', !enabled);
     } else if (layer === 'meteors') {
@@ -566,6 +659,37 @@ function toggleLayerBtn(layer, btn) {
         }
     }
 }
+
+// Modo Solo Cosmos (ocultar / mostrar HUD)
+function toggleZenMode() {
+    const active = document.body.classList.toggle('zen-mode');
+    if (active) {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('layers-popover').classList.remove('open');
+        document.getElementById('btn-layers').classList.remove('active');
+    }
+}
+
+// Pantalla Completa
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+        document.exitFullscreen?.().catch(() => {});
+    }
+}
+
+document.addEventListener('fullscreenchange', () => {
+    const icon = document.getElementById('fullscreen-icon');
+    const btn = document.getElementById('btn-fullscreen');
+    const isFs = Boolean(document.fullscreenElement);
+    if (btn) btn.classList.toggle('active', isFs);
+    if (icon) {
+        icon.innerHTML = isFs
+            ? '<polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line>'
+            : '<polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>';
+    }
+});
 
 function selectRandomObject() {
     const keys = Object.keys(universeData);
@@ -755,12 +879,14 @@ document.getElementById('search-bar').addEventListener('keydown', (e) => {
     }
 });
 
-// Atajos de teclado
+// Atajos de teclado (Esc, Espacio, H Solo Cosmos, F Pantalla Completa)
 window.addEventListener('keydown', (e) => {
     const activeTag = document.activeElement?.tagName;
     if (e.key === 'Escape') {
         if (isModalOpen()) {
             closeZoom();
+        } else if (document.body.classList.contains('zen-mode')) {
+            toggleZenMode();
         } else if (followedBodyId) {
             stopFollow();
         } else {
@@ -768,10 +894,14 @@ window.addEventListener('keydown', (e) => {
             document.getElementById('layers-popover').classList.remove('open');
             document.getElementById('btn-layers').classList.remove('active');
         }
-    } else if (e.code === 'Space' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'BUTTON') {
-        if (!isModalOpen()) {
+    } else if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && !isModalOpen()) {
+        if (e.code === 'Space' && activeTag !== 'BUTTON') {
             e.preventDefault();
             togglePause();
+        } else if (e.key === 'h' || e.key === 'H') {
+            toggleZenMode();
+        } else if (e.key === 'f' || e.key === 'F') {
+            toggleFullscreen();
         }
     }
 });
@@ -852,14 +982,116 @@ document.querySelectorAll('[data-tooltip-name]').forEach(el => {
 });
 
 // =====================================================================
-// MOTOR ESTELAR REALISTA: 3 CAPAS, RESPLANDOR, DESTELLOS Y DERIVA SUAVE
+// MOTOR ESTELAR REALISTA + BANDA VÍA LÁCTEA + COMETA HALLEY EN VIVO
 // =====================================================================
 const canvas = document.getElementById('space-canvas');
 const ctx = canvas.getContext('2d');
+const milkyWayCanvas = document.createElement('canvas');
+const mwCtx = milkyWayCanvas.getContext('2d');
+
 let width = window.innerWidth;
 let height = window.innerHeight;
 let dpr = Math.min(window.devicePixelRatio || 1, 2);
 let cosmosRafId = null;
+let lastFrameTime = performance.now();
+
+// Cometa Halley: órbita elíptica real (a=365, b=175, foco desplazado 250px, inclinación -24°)
+const halleyAnchorEl = document.getElementById('halley-anchor');
+const halleyTailEl = document.getElementById('halley-tail');
+let halleyTheta = 1.85; // Inicia en cuadrante despejado luciendo su cola antisolar
+
+function updateHalley(dtSec) {
+    if (!halleyAnchorEl || !halleyTailEl) return;
+
+    const a = 365;
+    const b = 175;
+    const focusOffset = 250;
+    const tilt = -24 * Math.PI / 180;
+    const cosT = Math.cos(tilt);
+    const sinT = Math.sin(tilt);
+
+    // Coordenadas locales con el Sol en (0, 0)
+    const lx = focusOffset + a * Math.cos(halleyTheta);
+    const ly = b * Math.sin(halleyTheta);
+
+    // Rotar la elipse -24°
+    const rx = lx * cosT - ly * sinT;
+    const ry = lx * sinT + ly * cosT;
+    const distFromSun = Math.max(95, Math.hypot(rx, ry));
+
+    // 2ª ley de Kepler aproximada: acelera al acercarse al perihelio
+    if (!isPaused) {
+        const angularVel = (26 / Math.pow(distFromSun, 1.28)) * currentSpeedMultiplier;
+        halleyTheta = (halleyTheta + angularVel * dtSec) % (Math.PI * 2);
+    }
+
+    const px = 480 + rx;
+    const py = 480 + ry;
+    halleyAnchorEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+
+    // Cola luminosa apuntando estrictamente en dirección opuesta al Sol
+    const antiSolarDeg = Math.atan2(ry, rx) * (180 / Math.PI);
+    const proximity = Math.max(0, Math.min(1, 1 - (distFromSun - 115) / 500));
+    const tailLen = 46 + proximity * 96;
+    const tailOpacity = 0.35 + proximity * 0.65;
+
+    halleyTailEl.style.width = `${tailLen.toFixed(0)}px`;
+    halleyTailEl.style.opacity = tailOpacity.toFixed(2);
+    halleyTailEl.style.transform = `rotateZ(${antiSolarDeg.toFixed(1)}deg)`;
+}
+
+function buildMilkyWayBuffer() {
+    milkyWayCanvas.width = width;
+    milkyWayCanvas.height = height;
+    mwCtx.clearRect(0, 0, width, height);
+
+    mwCtx.save();
+    mwCtx.translate(width * 0.5, height * 0.48);
+    mwCtx.rotate(-0.42);
+
+    const bandLen = Math.hypot(width, height) * 1.15;
+    const bandWidth = Math.max(220, Math.min(width, height) * 0.44);
+
+    // Banda principal tenue azul-índigo
+    const mainGrad = mwCtx.createLinearGradient(0, -bandWidth, 0, bandWidth);
+    mainGrad.addColorStop(0, 'rgba(10, 20, 48, 0)');
+    mainGrad.addColorStop(0.32, 'rgba(18, 34, 72, 0.085)');
+    mainGrad.addColorStop(0.5, 'rgba(34, 44, 92, 0.145)');
+    mainGrad.addColorStop(0.68, 'rgba(26, 22, 68, 0.075)');
+    mainGrad.addColorStop(1, 'rgba(10, 20, 48, 0)');
+    mwCtx.fillStyle = mainGrad;
+    mwCtx.fillRect(-bandLen / 2, -bandWidth, bandLen, bandWidth * 2);
+
+    // Nubes difusas de polvo galáctico muy sutiles
+    for (let i = 0; i < 16; i++) {
+        const nx = (Math.random() - 0.5) * bandLen * 0.82;
+        const ny = (Math.random() - 0.5) * bandWidth * 0.55;
+        const nr = Math.random() * 140 + 90;
+        const g = mwCtx.createRadialGradient(nx, ny, 0, nx, ny, nr);
+        const hue = i % 3 === 0 ? '42, 32, 92' : '22, 52, 96';
+        g.addColorStop(0, `rgba(${hue}, 0.065)`);
+        g.addColorStop(1, `rgba(${hue}, 0)`);
+        mwCtx.fillStyle = g;
+        mwCtx.beginPath();
+        mwCtx.arc(nx, ny, nr, 0, Math.PI * 2);
+        mwCtx.fill();
+    }
+
+    // Concentración de microestrellas a lo largo del plano galáctico
+    for (let i = 0; i < 380; i++) {
+        const sx = (Math.random() - 0.5) * bandLen;
+        const spread = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+        const sy = spread * bandWidth * 0.72;
+        const sr = Math.random() * 0.65 + 0.2;
+        const sa = (1 - Math.min(1, Math.abs(spread))) * (Math.random() * 0.34 + 0.06);
+        mwCtx.fillStyle = i % 5 === 0 ? `rgba(180, 215, 255, ${sa})` : `rgba(255, 248, 238, ${sa})`;
+        mwCtx.beginPath();
+        mwCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+        mwCtx.fill();
+    }
+
+    mwCtx.restore();
+}
 
 function resizeCanvas() {
     width = window.innerWidth;
@@ -868,6 +1100,7 @@ function resizeCanvas() {
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildMilkyWayBuffer();
     initStarField();
 }
 
@@ -994,9 +1227,16 @@ function renderCosmos(now) {
         return;
     }
 
+    const t = now || performance.now();
+    const dtSec = Math.min(0.1, (t - lastFrameTime) / 1000);
+    lastFrameTime = t;
+
+    updateHalley(dtSec);
+
     ctx.clearRect(0, 0, width, height);
 
-    const t = now || performance.now();
+    // Banda tenue de la Vía Láctea con ligero parallax
+    ctx.drawImage(milkyWayCanvas, -starParallaxX * 0.12, -starParallaxY * 0.12, width, height);
 
     for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
@@ -1096,7 +1336,9 @@ function resumeCanvasIfNeeded() {
 
 document.addEventListener('visibilitychange', () => {
     lastClockTick = performance.now();
+    lastFrameTime = performance.now();
     if (!document.hidden) resumeCanvasIfNeeded();
 });
 
+updateHalley(0);
 resumeCanvasIfNeeded();

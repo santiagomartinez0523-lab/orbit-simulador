@@ -113,6 +113,7 @@
             <li data-name="neptuno"><button onclick="selectObject('neptuno')"><img class="menu-thumb" src="assets/orbit/neptuno.webp" alt=""><span>Neptuno</span></button></li>
 
             <li class="menu-section" data-section="menores">Otros</li>
+            <li data-name="pluton planeta enano kuiper"><button onclick="selectObject('pluton')"><img class="menu-thumb" src="assets/orbit/pluton.webp" alt=""><span>Plutón</span></button></li>
             <li data-name="luna satelite"><button onclick="selectObject('luna')"><img class="menu-thumb" src="assets/orbit/luna.webp" alt=""><span>La Luna</span></button></li>
             <li data-name="cometa halley"><button onclick="selectObject('cometa')"><span class="menu-dot dot-comet"></span><span>Cometa Halley</span></button></li>
             <li data-name="cinturon de asteroides"><button onclick="selectObject('asteroides')"><span class="menu-dot dot-belt"></span><span>Asteroides</span></button></li>
@@ -121,15 +122,23 @@
         </ul>
     </nav>
 
-    <!-- RELOJ ORBITAL MINIMALISTA (ESQUINA INFERIOR IZQUIERDA) -->
-    <div class="sim-clock" title="Tiempo orbital simulado">
+    <!-- RELOJ ORBITAL CON FECHA REAL (CLIC PARA VOLVER A HOY) -->
+    <button class="sim-clock" id="sim-clock" onclick="syncRealPositions(true)" title="Fecha simulada (clic para sincronizar con hoy)">
         <span class="sim-clock-dot"></span>
-        <span id="sim-clock-text">0a · 0d</span>
-    </div>
+        <span id="sim-clock-text">Hoy</span>
+    </button>
+
+    <!-- BOTÓN SUTIL PARA RESTAURAR HUD EN MODO SOLO COSMOS -->
+    <button class="zen-restore-btn" id="zen-restore-btn" onclick="toggleZenMode()" title="Mostrar controles (H)" aria-label="Mostrar interfaz">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+    </button>
 
     <!-- DOCK INFERIOR FLOTANTE DE CONTROLES POR ICONOS -->
     <div class="dock-wrapper" id="dock-wrapper">
-        <!-- Popover de Capas (se abre desde el icono de capas en el dock) -->
+        <!-- Popover de Capas -->
         <div class="layers-popover" id="layers-popover" aria-label="Capas visuales">
             <button class="layer-toggle-btn active" id="layer-orbits" onclick="toggleLayerBtn('orbits', this)" title="Líneas de órbita">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -137,6 +146,13 @@
                     <circle cx="12" cy="12" r="3"></circle>
                 </svg>
                 <span>Órbitas</span>
+            </button>
+            <button class="layer-toggle-btn active" id="layer-trails" onclick="toggleLayerBtn('trails', this)" title="Estelas luminosas">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12a9 9 0 0 1-9 9c-2.5 0-4.8-1-6.4-2.6"></path>
+                    <circle cx="21" cy="12" r="2" fill="currentColor"></circle>
+                </svg>
+                <span>Estelas</span>
             </button>
             <button class="layer-toggle-btn active" id="layer-labels" onclick="toggleLayerBtn('labels', this)" title="Etiquetas de planetas">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -264,6 +280,24 @@
                     <line x1="17" y1="16" x2="23" y2="16"></line>
                 </svg>
             </button>
+
+            <!-- Modo Solo Cosmos (ocultar HUD) -->
+            <button class="dock-btn" id="btn-zen" onclick="toggleZenMode()" title="Solo Cosmos / Ocultar HUD (H)" aria-label="Ocultar controles">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+            </button>
+
+            <!-- Pantalla Completa -->
+            <button class="dock-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Pantalla completa (F)" aria-label="Pantalla completa">
+                <svg id="fullscreen-icon" class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+            </button>
         </nav>
     </div>
 
@@ -280,36 +314,42 @@
                 </div>
                 
                 <!-- Órbita 1: Mercurio -->
-                <div class="orbit mercury-orbit">
+                <div class="orbit mercury-orbit" data-orbit="mercurio">
                     <div class="planet-anchor" data-body="mercurio">
                         <div class="planet-billboard">
                             <div class="planet mercury sphere3d" onclick="stopPropagation(event); selectObject('mercurio')"
                                  data-tooltip-name="Mercurio" data-tooltip-type="0.39 UA · Rocoso"
-                                 style="background-image: url('assets/orbit/mercurio.webp');"></div>
+                                 style="background-image: url('assets/orbit/mercurio.webp');">
+                                <span class="planet-shade"></span>
+                            </div>
                             <span class="planet-label">Mercurio</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Órbita 2: Venus -->
-                <div class="orbit venus-orbit">
+                <div class="orbit venus-orbit" data-orbit="venus">
                     <div class="planet-anchor" data-body="venus">
                         <div class="planet-billboard">
                             <div class="planet venus sphere3d" onclick="stopPropagation(event); selectObject('venus')"
                                  data-tooltip-name="Venus" data-tooltip-type="0.72 UA · Rocoso"
-                                 style="background-image: url('assets/orbit/venus.webp');"></div>
+                                 style="background-image: url('assets/orbit/venus.webp');">
+                                <span class="planet-shade"></span>
+                            </div>
                             <span class="planet-label">Venus</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Órbita 3: Tierra y Luna -->
-                <div class="orbit earth-orbit">
+                <div class="orbit earth-orbit" data-orbit="tierra">
                     <div class="planet-anchor earth-anchor" data-body="tierra">
                         <div class="planet-billboard">
                             <div class="planet earth sphere3d" onclick="stopPropagation(event); selectObject('tierra')"
                                  data-tooltip-name="La Tierra" data-tooltip-type="1.00 UA · Habitable"
-                                 style="background-image: url('assets/orbit/tierra.webp');"></div>
+                                 style="background-image: url('assets/orbit/tierra.webp');">
+                                <span class="planet-shade"></span>
+                            </div>
                             <span class="planet-label">Tierra</span>
                         </div>
                         <div class="moon-orbit">
@@ -326,12 +366,14 @@
                 </div>
 
                 <!-- Órbita 4: Marte -->
-                <div class="orbit mars-orbit">
+                <div class="orbit mars-orbit" data-orbit="marte">
                     <div class="planet-anchor" data-body="marte">
                         <div class="planet-billboard">
                             <div class="planet mars sphere3d" onclick="stopPropagation(event); selectObject('marte')"
                                  data-tooltip-name="Marte" data-tooltip-type="1.52 UA · Rocoso"
-                                 style="background-image: url('assets/orbit/marte.webp');"></div>
+                                 style="background-image: url('assets/orbit/marte.webp');">
+                                <span class="planet-shade"></span>
+                            </div>
                             <span class="planet-label">Marte</span>
                         </div>
                     </div>
@@ -350,53 +392,97 @@
                          data-tooltip-name="Cinturón de Asteroides" data-tooltip-type="2.2 - 3.2 UA"></div>
                 </div>
 
-                <!-- Órbita 5: Júpiter -->
-                <div class="orbit jupiter-orbit">
-                    <div class="planet-anchor" data-body="jupiter">
+                <!-- Órbita 5: Júpiter + Lunas Galileanas (Ío, Europa, Ganimedes) -->
+                <div class="orbit jupiter-orbit" data-orbit="jupiter">
+                    <div class="planet-anchor jupiter-anchor" data-body="jupiter">
                         <div class="planet-billboard">
                             <div class="planet jupiter sphere3d" onclick="stopPropagation(event); selectObject('jupiter')"
                                  data-tooltip-name="Júpiter" data-tooltip-type="5.20 UA · Gigante Gaseoso"
-                                 style="background-image: url('assets/orbit/jupiter.webp');"></div>
+                                 style="background-image: url('assets/orbit/jupiter.webp');">
+                                <span class="planet-shade"></span>
+                            </div>
                             <span class="planet-label">Júpiter</span>
                         </div>
+                        <div class="mini-moon-orbit io-orbit"><span class="mini-moon io-moon" title="Ío"></span></div>
+                        <div class="mini-moon-orbit europa-orbit"><span class="mini-moon europa-moon" title="Europa"></span></div>
+                        <div class="mini-moon-orbit ganymede-orbit"><span class="mini-moon ganymede-moon" title="Ganimedes"></span></div>
                     </div>
                 </div>
 
-                <!-- Órbita 6: Saturno con Anillo 3D -->
-                <div class="orbit saturn-orbit">
-                    <div class="planet-anchor" data-body="saturno">
+                <!-- Órbita 6: Saturno con Anillo 3D + Titán -->
+                <div class="orbit saturn-orbit" data-orbit="saturno">
+                    <div class="planet-anchor saturn-anchor" data-body="saturno">
                         <div class="planet-billboard saturn-system">
                             <div class="saturn-ring"></div>
                             <div class="planet saturn sphere3d" onclick="stopPropagation(event); selectObject('saturno')"
                                  data-tooltip-name="Saturno" data-tooltip-type="9.58 UA · Anillado"
-                                 style="background-image: url('assets/orbit/saturno.webp');"></div>
+                                 style="background-image: url('assets/orbit/saturno.webp');">
+                                <span class="planet-shade"></span>
+                            </div>
                             <span class="planet-label">Saturno</span>
                         </div>
+                        <div class="mini-moon-orbit titan-orbit"><span class="mini-moon titan-moon" title="Titán"></span></div>
                     </div>
                 </div>
 
                 <!-- Órbita 7: Urano con Anillo Inclinado -->
-                <div class="orbit urano-orbit">
+                <div class="orbit urano-orbit" data-orbit="urano">
                     <div class="planet-anchor" data-body="urano">
                         <div class="planet-billboard urano-system">
                             <div class="urano-ring"></div>
                             <div class="planet urano sphere3d" onclick="stopPropagation(event); selectObject('urano')"
                                  data-tooltip-name="Urano" data-tooltip-type="19.2 UA · Gigante de Hielo"
-                                 style="background-image: url('assets/orbit/urano.webp');"></div>
+                                 style="background-image: url('assets/orbit/urano.webp');">
+                                <span class="planet-shade"></span>
+                            </div>
                             <span class="planet-label">Urano</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Órbita 8: Neptuno -->
-                <div class="orbit neptune-orbit">
+                <div class="orbit neptune-orbit" data-orbit="neptuno">
                     <div class="planet-anchor" data-body="neptuno">
                         <div class="planet-billboard">
                             <div class="planet neptune sphere3d" onclick="stopPropagation(event); selectObject('neptuno')"
                                  data-tooltip-name="Neptuno" data-tooltip-type="30.1 UA · Gigante de Hielo"
-                                 style="background-image: url('assets/orbit/neptuno.webp');"></div>
+                                 style="background-image: url('assets/orbit/neptuno.webp');">
+                                <span class="planet-shade"></span>
+                            </div>
                             <span class="planet-label">Neptuno</span>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Cinturón de Kuiper (borde exterior helado) -->
+                <div class="orbit kuiper-belt-orbit">
+                    <div class="kuiper-belt"></div>
+                </div>
+
+                <!-- Órbita 9: Plutón (inclinada 14° en 3D) -->
+                <div class="pluto-tilt-plane">
+                    <div class="orbit pluto-orbit" data-orbit="pluton">
+                        <div class="planet-anchor" data-body="pluton">
+                            <div class="planet-billboard">
+                                <div class="planet pluto sphere3d" onclick="stopPropagation(event); selectObject('pluton')"
+                                     data-tooltip-name="Plutón" data-tooltip-type="39.5 UA · Planeta Enano"
+                                     style="background-image: url('assets/orbit/pluton.webp');">
+                                    <span class="planet-shade"></span>
+                                </div>
+                                <span class="planet-label">Plutón</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cometa Halley en vivo (órbita elíptica + cola antisolar dinámica) -->
+                <div class="halley-ellipse" aria-hidden="true"></div>
+                <div class="halley-anchor" id="halley-anchor" data-body="cometa">
+                    <div class="halley-tail" id="halley-tail"></div>
+                    <div class="planet-billboard">
+                        <div class="halley-head" onclick="stopPropagation(event); selectObject('cometa')"
+                             data-tooltip-name="Cometa 1P/Halley" data-tooltip-type="Cometa Periódico (76 años)"></div>
+                        <span class="planet-label label-halley">Halley</span>
                     </div>
                 </div>
             </div>
