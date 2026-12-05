@@ -1,22 +1,19 @@
 // =====================================================================
-// BASE DE DATOS ENRIQUECIDA DEL COSMOS (ORBIT) - ASSETS LOCALES WEBP
+// BASE DE DATOS DEL COSMOS (ORBIT) - ASSETS LOCALES WEBP
 // =====================================================================
 const universeData = {
     sol: {
         title: "El Sol",
-        type: "Estrella de Tipo Espectral G2V",
-        text: "Nuestra estrella es una esfera colosal de plasma a alta temperatura, tejida por intensos campos magnéticos. Concentra el 99.86% de la masa total del sistema solar y sostiene mecánicamente todo el vecindario planetario.",
-        dist: "0 UA (Centro del Sistema)",
-        temp: "5,500 °C (Superficie) / 15M °C (Núcleo)",
-        mass: "1.989 × 10³⁰ kg (333,000 Tierras)",
+        type: "Estrella G2V",
+        text: "Nuestra estrella es una esfera colosal de plasma a alta temperatura, tejida por intensos campos magnéticos. Concentra el 99.86% de la masa total del sistema solar y sostiene todo el vecindario planetario.",
+        dist: "0 UA (Centro)",
+        temp: "5,500 °C / 15M °C",
+        mass: "1.989 × 10³⁰ kg",
         diameter: "1,392,700 km",
-        diameterKm: 1392700,
         gravity: "274 m/s² (28g)",
-        gravityMs2: 274,
-        period: "230 millones de años (Órbita Galáctica)",
-        curiosity: "Cada segundo, el núcleo del Sol fusiona 600 millones de toneladas de hidrógeno en helio, liberando la energía que sostiene la vida en la Tierra. Su luz tarda 8 minutos y 20 segundos en alcanzarnos.",
+        period: "230M años (Galáctica)",
+        curiosity: "Cada segundo, el núcleo del Sol fusiona 600 millones de toneladas de hidrógeno en helio. Su luz tarda 8 minutos y 20 segundos en llegar a la Tierra.",
         orbitable: true,
-        thumb: "assets/orbit/sol.webp",
         images: [
             { src: "assets/modal/sol-anim.webp", wide: false },
             { src: "assets/modal/sol-photo.webp", wide: false }
@@ -24,19 +21,16 @@ const universeData = {
     },
     mercurio: {
         title: "Mercurio",
-        type: "Planeta Rocoso Telúrico",
-        text: "El planeta más cercano al Sol y el más pequeño del sistema solar. Carece de atmósfera densa que retenga el calor, sufriendo los contrastes de temperatura más brutales del sistema planetario.",
+        type: "Planeta Rocoso",
+        text: "El planeta más cercano al Sol y el más pequeño del sistema solar. Carece de atmósfera densa que retenga el calor, sufriendo los contrastes térmicos más extremos del sistema.",
         dist: "0.39 UA (57.9M km)",
         temp: "-180 °C a 430 °C",
-        mass: "3.285 × 10²³ kg (0.055 Tierras)",
+        mass: "3.285 × 10²³ kg",
         diameter: "4,879 km",
-        diameterKm: 4879,
         gravity: "3.7 m/s² (0.38g)",
-        gravityMs2: 3.7,
-        period: "88 días terrestres",
-        curiosity: "A pesar de estar pegado al Sol, las sondas MESSENGER y Mariner 10 detectaron depósitos de hielo de agua en el fondo de sus cráteres polares permanentemente en sombra.",
+        period: "88 días",
+        curiosity: "A pesar de su cercanía al Sol, las sondas MESSENGER y Mariner 10 detectaron depósitos de hielo de agua en el fondo de sus cráteres polares en sombra perpetua.",
         orbitable: true,
-        thumb: "assets/orbit/mercurio.webp",
         images: [
             { src: "assets/modal/mercurio-anim.webp", wide: false },
             { src: "assets/modal/mercurio-photo.webp", wide: false }
@@ -44,19 +38,16 @@ const universeData = {
     },
     venus: {
         title: "Venus",
-        type: "Planeta Rocoso con Efecto Invernadero Extremo",
-        text: "Gemelo en tamaño de la Tierra pero convertido en un infierno de presión y ácido. Su densa atmósfera de dióxido de carbono genera un efecto invernadero desbocado que supera al calor de Mercurio.",
+        type: "Planeta Rocoso",
+        text: "Gemelo en tamaño de la Tierra convertido en un mundo de presión extrema. Su densa atmósfera de dióxido de carbono genera un efecto invernadero desbocado que supera el calor de Mercurio.",
         dist: "0.72 UA (108.2M km)",
         temp: "465 °C constante",
-        mass: "4.867 × 10²⁴ kg (0.815 Tierras)",
+        mass: "4.867 × 10²⁴ kg",
         diameter: "12,104 km",
-        diameterKm: 12104,
         gravity: "8.87 m/s² (0.90g)",
-        gravityMs2: 8.87,
-        period: "225 días terrestres",
-        curiosity: "Venus rota en sentido contrario a la mayoría de los planetas (rotación retrógrada) y de forma tan pausada que un día en Venus (243 días terrestres) dura más que todo su año solar.",
+        period: "225 días",
+        curiosity: "Venus gira en sentido retrógrado y tan lento que un día venusiano (243 días terrestres) dura más que su propio año solar.",
         orbitable: true,
-        thumb: "assets/orbit/venus.webp",
         images: [
             { src: "assets/modal/venus-anim.webp", wide: false },
             { src: "assets/modal/venus-photo.webp", wide: false }
@@ -64,19 +55,16 @@ const universeData = {
     },
     tierra: {
         title: "La Tierra",
-        type: "Planeta Rocoso Habitado",
-        text: "El único oasis con vida confirmada en el universo. Posee una magnetosfera activa, agua líquida en abundancia y una atmósfera compuesta de nitrógeno y oxígeno en perfecto balance térmico.",
+        type: "Planeta Habitable",
+        text: "El único mundo con vida confirmada en el universo. Posee magnetosfera activa, agua líquida superficial y una atmósfera de nitrógeno y oxígeno en equilibrio térmico.",
         dist: "1.00 UA (149.6M km)",
-        temp: "15 °C promedio (-89 °C a 57 °C)",
+        temp: "15 °C promedio",
         mass: "5.972 × 10²⁴ kg",
         diameter: "12,742 km",
-        diameterKm: 12742,
-        gravity: "9.807 m/s² (1g)",
-        gravityMs2: 9.807,
-        period: "365.25 días terrestres",
-        curiosity: "La Tierra es el planeta más denso del sistema solar y el único con placas tectónicas activas conocidas, las cuales reciclan carbono y estabilizan el clima a lo largo de eones.",
+        gravity: "9.81 m/s² (1g)",
+        period: "365.25 días",
+        curiosity: "Es el planeta más denso del sistema solar y el único con tectónica de placas activa conocida, clave para estabilizar su clima durante miles de millones de años.",
         orbitable: true,
-        thumb: "assets/orbit/tierra.webp",
         images: [
             { src: "assets/modal/tierra-anim.webp", wide: false },
             { src: "assets/modal/tierra-photo.webp", wide: false }
@@ -84,19 +72,16 @@ const universeData = {
     },
     luna: {
         title: "La Luna",
-        type: "Satélite Natural Terrestre",
-        text: "El único satélite de la Tierra. Mantiene bloqueada su rotación por marea gravitacional, mostrando siempre la misma cara hacia nuestro planeta mientras estabiliza el eje terrestre.",
-        dist: "384,400 km de la Tierra",
+        type: "Satélite Natural",
+        text: "El único satélite natural de la Tierra. Su rotación síncrona nos muestra siempre la misma cara mientras modera las mareas y estabiliza la inclinación del eje terrestre.",
+        dist: "384,400 km",
         temp: "-130 °C a 120 °C",
-        mass: "7.342 × 10²² kg (0.012 Tierras)",
+        mass: "7.342 × 10²² kg",
         diameter: "3,474 km",
-        diameterKm: 3474,
-        gravity: "1.62 m/s² (0.166g)",
-        gravityMs2: 1.62,
-        period: "27.3 días terrestres",
-        curiosity: "Las huellas dejadas por los 12 astronautas del programa Apolo permanecerán intactas durante millones de años gracias a la ausencia de viento, lluvia o erosión atmosférica.",
+        gravity: "1.62 m/s² (0.17g)",
+        period: "27.3 días",
+        curiosity: "Las huellas de los 12 astronautas del programa Apolo permanecerán intactas millones de años por la ausencia de viento y erosión atmosférica.",
         orbitable: true,
-        thumb: "assets/orbit/luna.webp",
         images: [
             { src: "assets/modal/luna-anim.webp", wide: false },
             { src: "assets/modal/luna-photo.webp", wide: false }
@@ -104,19 +89,16 @@ const universeData = {
     },
     marte: {
         title: "Marte",
-        type: "Planeta Rocoso Desértico",
-        text: "El 'Planeta Rojo', teñido por óxidos férricos. Sus antiguos lechos fluviales y minerales hidratados demuestran que hace 3,500 millones de años albergó ríos, lagos y un océano boreal.",
+        type: "Planeta Rocoso",
+        text: "El Planeta Rojo, teñido por óxidos de hierro. Sus antiguos cauces fluviales y minerales hidratados muestran que hace 3,500 millones de años albergó ríos, lagos y un océano.",
         dist: "1.52 UA (227.9M km)",
         temp: "-62 °C promedio",
-        mass: "6.39 × 10²³ kg (0.107 Tierras)",
+        mass: "6.39 × 10²³ kg",
         diameter: "6,779 km",
-        diameterKm: 6779,
         gravity: "3.72 m/s² (0.38g)",
-        gravityMs2: 3.72,
-        period: "687 días terrestres",
-        curiosity: "Alberga el volcán más imponente conocido, el Monte Olimpo (22 km de altitud, tres veces la altura del Everest), y el gigantesco cañón Valles Marineris.",
+        period: "687 días",
+        curiosity: "Alberga el Monte Olimpo (22 km de altitud, tres veces el Everest) y el gigantesco sistema de cañones Valles Marineris.",
         orbitable: true,
-        thumb: "assets/orbit/marte.webp",
         images: [
             { src: "assets/modal/marte-anim.webp", wide: false },
             { src: "assets/modal/marte-photo.webp", wide: false }
@@ -124,19 +106,16 @@ const universeData = {
     },
     jupiter: {
         title: "Júpiter",
-        type: "Gigante Gaseoso Joviano",
-        text: "El rey indiscutible de los planetas. Posee más del doble de la masa de todos los demás cuerpos juntos. Su potente gravedad actúa como un escudo cósmico que desvía cometas peligrosos.",
+        type: "Gigante Gaseoso",
+        text: "El planeta más masivo del sistema solar: supera en más del doble la masa de todos los demás juntos. Su enorme gravedad desvía cometas y asteroides del sistema interior.",
         dist: "5.20 UA (778.5M km)",
-        temp: "-110 °C (Nivel de nubes)",
-        mass: "1.898 × 10²⁷ kg (318 Tierras)",
+        temp: "-110 °C (Nubes)",
+        mass: "1.898 × 10²⁷ kg",
         diameter: "139,820 km",
-        diameterKm: 139820,
         gravity: "24.79 m/s² (2.53g)",
-        gravityMs2: 24.79,
-        period: "11.86 años terrestres",
-        curiosity: "Su famosa 'Gran Mancha Roja' es un anticiclón titánico en el que cabría la Tierra entera. Lleva observándose ininterrumpidamente desde hace más de tres siglos.",
+        period: "11.86 años",
+        curiosity: "Su Gran Mancha Roja es un anticiclón colosal más grande que la Tierra que lleva activo desde hace más de tres siglos.",
         orbitable: true,
-        thumb: "assets/orbit/jupiter.webp",
         images: [
             { src: "assets/modal/jupiter-anim.webp", wide: false },
             { src: "assets/modal/jupiter-photo.webp", wide: false },
@@ -145,19 +124,16 @@ const universeData = {
     },
     saturno: {
         title: "Saturno",
-        type: "Gigante Gaseoso Anillado",
-        text: "La joya del cosmos. Su complejo sistema de anillos está formado por miles de millones de fragmentos de hielo de agua pura, polvo y rocas que se extienden hasta 282,000 km.",
+        type: "Gigante Anillado",
+        text: "Famoso por su sistema de anillos de hielo de agua, polvo y roca que se extiende hasta 282,000 km alrededor del planeta.",
         dist: "9.58 UA (1,434M km)",
         temp: "-140 °C promedio",
-        mass: "5.683 × 10²⁶ kg (95 Tierras)",
+        mass: "5.683 × 10²⁶ kg",
         diameter: "116,460 km",
-        diameterKm: 116460,
         gravity: "10.44 m/s² (1.06g)",
-        gravityMs2: 10.44,
-        period: "29.45 años terrestres",
-        curiosity: "Saturno es el único planeta del sistema solar cuya densidad media es menor que la del agua (0.687 g/cm³). Si encontráramos un océano cósmico gigante, ¡Saturno flotaría!",
+        period: "29.45 años",
+        curiosity: "Es el único planeta del sistema solar menos denso que el agua líquida (0.687 g/cm³).",
         orbitable: true,
-        thumb: "assets/orbit/saturno.webp",
         images: [
             { src: "assets/modal/saturno-photo.webp", wide: true },
             { src: "assets/modal/saturno-anim.webp", wide: true }
@@ -166,18 +142,15 @@ const universeData = {
     urano: {
         title: "Urano",
         type: "Gigante de Hielo",
-        text: "Séptimo planeta del sistema solar, un gigante de hielo situado a 2,870 millones de kilómetros del Sol, sin superficie sólida. Su interior está compuesto por un denso fluido de agua, metano y amoníaco sobre un núcleo rocoso, con una atmósfera de hidrógeno, helio y metano que le da su tono cian.",
+        text: "Séptimo planeta del sistema solar, compuesto por un manto fluido de agua, metano y amoníaco bajo una atmósfera de hidrógeno, helio y metano que le otorga su tono cian.",
         dist: "19.2 UA (2,870M km)",
-        temp: "-224 °C (Mínima registrada)",
-        mass: "8.681 × 10²⁵ kg (14.5 Tierras)",
+        temp: "-224 °C (Mínima)",
+        mass: "8.681 × 10²⁵ kg",
         diameter: "50,724 km",
-        diameterKm: 50724,
         gravity: "8.69 m/s² (0.89g)",
-        gravityMs2: 8.69,
-        period: "84 años terrestres",
-        curiosity: "Urano gira prácticamente tumbado sobre su órbita con una inclinación axial de casi 98°, provocando estaciones extremas de 21 años seguidos de luz solar o completa oscuridad en cada polo.",
+        period: "84 años",
+        curiosity: "Rota prácticamente de costado con una inclinación axial de 98°, provocando estaciones extremas de 21 años seguidos de luz o sombra polar.",
         orbitable: true,
-        thumb: "assets/orbit/urano.webp",
         images: [
             { src: "assets/modal/urano-photo.webp", wide: false },
             { src: "assets/modal/urano-rings.webp", wide: true }
@@ -185,19 +158,16 @@ const universeData = {
     },
     neptuno: {
         title: "Neptuno",
-        type: "Gigante de Hielo Exterior",
-        text: "El octavo y más lejano planeta del sistema solar. Es un mundo oscuro, helado y azotado por vientos supersónicos que alcanzan los 2,100 km/h, los más rápidos registrados en cualquier planeta.",
+        type: "Gigante de Hielo",
+        text: "El octavo y más lejano planeta del sistema solar. Un mundo azul profundo azotado por vientos supersónicos de hasta 2,100 km/h, los más veloces conocidos.",
         dist: "30.1 UA (4,495M km)",
-        temp: "-200 °C (Nivel de nubes)",
-        mass: "1.024 × 10²⁶ kg (17.1 Tierras)",
+        temp: "-200 °C (Nubes)",
+        mass: "1.024 × 10²⁶ kg",
         diameter: "49,244 km",
-        diameterKm: 49244,
         gravity: "11.15 m/s² (1.14g)",
-        gravityMs2: 11.15,
-        period: "164.8 años terrestres",
-        curiosity: "Neptuno fue el primer planeta descubierto mediante cálculo matemático antes de ser observado por un telescopio, al detectar perturbaciones gravitatorias inexplicables en la órbita de Urano.",
+        period: "164.8 años",
+        curiosity: "Fue el primer planeta descubierto por cálculo matemático antes de verse con telescopio, gracias a sus perturbaciones sobre la órbita de Urano.",
         orbitable: true,
-        thumb: "assets/orbit/neptuno.webp",
         images: [
             { src: "assets/modal/neptuno-photo.webp", wide: false },
             { src: "assets/modal/neptuno-clouds.webp", wide: false }
@@ -206,38 +176,31 @@ const universeData = {
     agujero: {
         title: "Sagitario A*",
         type: "Agujero Negro Supermasivo",
-        text: "El titán gravitatorio en el corazón de la Vía Láctea. Posee la masa de 4.1 millones de soles confinada en una singularidad donde las leyes conocidas de la física colapsan.",
-        dist: "26,000 Años Luz de la Tierra",
-        temp: "Cercano al Cero Absoluto",
-        mass: "8.2 × 10³⁶ kg (4.15M Soles)",
-        diameter: "44 millones de km (Horizonte)",
-        diameterKm: 44000000,
-        gravity: "Infinita en la Singularidad",
-        gravityMs2: null,
-        gravityNote: "Singularidad (∞)",
-        period: "Estrellas cercanas orbitan a 8,000 km/s",
-        curiosity: "En mayo de 2022, el consorcio Event Horizon Telescope (EHT) publicó la primera fotografía real de la silueta de gas brillante girando alrededor de Sagitario A*.",
+        text: "El coloso gravitatorio en el centro de la Vía Láctea, con una masa equivalente a 4.1 millones de soles confinada en un horizonte de sucesos compacto.",
+        dist: "26,000 años luz",
+        temp: "Cercano al 0 K",
+        mass: "4.15M Soles",
+        diameter: "44M km (Horizonte)",
+        gravity: "Singularidad",
+        period: "Estrellas a 8,000 km/s",
+        curiosity: "En mayo de 2022, el Event Horizon Telescope publicó la primera imagen directa del gas brillante orbitando alrededor de Sagitario A*.",
         orbitable: false,
-        thumb: "assets/modal/agujero-photo.webp",
         images: [
             { src: "assets/modal/agujero-photo.webp", wide: true }
         ]
     },
     cometa: {
         title: "Cometa 1P/Halley",
-        type: "Cometa Periódico Primitivo",
-        text: "Una 'bola de nieve sucia' compuesta de hielos volátiles de agua, metano y amoníaco. Al aproximarse al perihelio, la radiación solar sublima sus hielos generando colosales colas de iones.",
-        dist: "Órbita Elíptica (0.58 UA a 35 UA)",
+        type: "Cometa Periódico",
+        text: "Un núcleo helado de agua, metano y amoníaco. Al acercarse al Sol, la radiación sublima sus hielos formando enormes colas luminosas de gas y polvo.",
+        dist: "0.58 a 35 UA",
         temp: "-200 °C a 77 °C",
         mass: "2.2 × 10¹⁴ kg",
-        diameter: "11 km de núcleo",
-        diameterKm: 11,
+        diameter: "11 km",
         gravity: "0.001 m/s²",
-        gravityMs2: 0.001,
-        period: "75 a 76 años",
-        curiosity: "Es el único cometa visible a simple vista que una persona puede contemplar dos veces en su vida. Su última visita fue en 1986 y regresará en el año 2061.",
+        period: "75 - 76 años",
+        curiosity: "Es el único cometa visible a simple vista que una persona puede ver dos veces en su vida. Regresará en 2061.",
         orbitable: false,
-        thumb: "assets/modal/cometa-photo.webp",
         images: [
             { src: "assets/modal/cometa-photo.webp", wide: true }
         ]
@@ -245,39 +208,31 @@ const universeData = {
     asteroides: {
         title: "Cinturón de Asteroides",
         type: "Escombros Protoplanetarios",
-        text: "Un anillo con millones de rocas y protoplanetas entre Marte y Júpiter. Representan restos primigenios de la nebulosa solar que no llegaron a cohesionarse como planeta.",
-        dist: "2.2 a 3.2 UA del Sol",
+        text: "Anillo de millones de cuerpos rocosos y metálicos entre Marte y Júpiter: restos primigenios de la nebulosa solar que nunca llegaron a formar un planeta.",
+        dist: "2.2 a 3.2 UA",
         temp: "-73 °C promedio",
-        mass: "2.4 × 10²¹ kg (4% de la Luna)",
-        diameter: "Vía de 150 millones de km",
-        diameterKm: null,
-        gravity: "Muy baja y heterogénea",
-        gravityMs2: null,
-        gravityNote: "Microgravedad",
-        period: "3 a 6 años orbitales",
-        curiosity: "Casi la mitad de la masa de todo el cinturón está concentrada en solo cuatro cuerpos: los planetas enanos Ceres, Vesta, Palas e Higía.",
+        mass: "4% de la Luna",
+        diameter: "150M km de ancho",
+        gravity: "Microgravedad",
+        period: "3 a 6 años",
+        curiosity: "Casi la mitad de su masa total está concentrada en solo cuatro cuerpos: Ceres, Vesta, Palas e Higía.",
         orbitable: false,
-        thumb: "assets/modal/asteroides-photo.webp",
         images: [
             { src: "assets/modal/asteroides-photo.webp", wide: true }
         ]
     },
     nebulosa: {
-        title: "Nebulosa de Orión (M42)",
-        type: "Guardería Estelar / Nube H II",
-        text: "Una de las fábricas de mundos más prolíficas y cercanas a nuestro sistema. Compuesta por inmensas nubes de hidrógeno molecular que colapsan por gravedad alumbrando embriones estelares.",
-        dist: "1,344 Años Luz",
-        temp: "10,000 °C (Gas ionizado)",
-        mass: "2,000 masas solares",
-        diameter: "24 años luz de extensión",
-        diameterKm: null,
-        gravity: "Gradiente nebular difuso",
-        gravityMs2: null,
-        gravityNote: "Campo nebular difuso",
-        period: "Evolución activa en millones de años",
-        curiosity: "En su interior se han fotografiado más de 150 discos protoplanetarios ('proplyds'), sistemas solares gemelos al nuestro formándose ahora mismo.",
+        title: "Nebulosa de Orión",
+        type: "Guardería Estelar (M42)",
+        text: "Una de las regiones de formación estelar más activas y cercanas a la Tierra: inmensas nubes de hidrógeno ionizado donde nacen nuevos sistemas planetarios.",
+        dist: "1,344 años luz",
+        temp: "10,000 °C (Gas)",
+        mass: "2,000 Soles",
+        diameter: "24 años luz",
+        gravity: "Gradiente difuso",
+        period: "Millones de años",
+        curiosity: "En su interior se han observado más de 150 discos protoplanetarios ('proplyds'), sistemas solares en plena formación.",
         orbitable: false,
-        thumb: "assets/modal/nebulosa-photo.webp",
         images: [
             { src: "assets/modal/nebulosa-photo.webp", wide: true }
         ]
@@ -287,12 +242,13 @@ const universeData = {
 // =====================================================================
 // ESTADO GLOBAL Y UTILIDADES
 // =====================================================================
-const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 let currentImgIndex = 0;
 let imgRotationAngle = 0;
 let activeObjId = '';
 let camTransitionTimer = null;
+
+const speedSteps = [0.5, 1, 3, 8, 15];
+let speedIndex = 1;
 let currentSpeedMultiplier = 1;
 
 function normalizeText(str) {
@@ -307,52 +263,58 @@ function stopPropagation(e) {
     e.stopPropagation();
 }
 
-function isAnyModalOpen() {
-    return (
-        document.getElementById('zoom-overlay').classList.contains('active') ||
-        document.getElementById('compare-overlay').classList.contains('active')
-    );
+function isModalOpen() {
+    return document.getElementById('zoom-overlay').classList.contains('active');
 }
 
 // =====================================================================
-// GESTIÓN DE SIDEBARS
+// SIDEBAR Y POPOVER DE CAPAS
 // =====================================================================
 function toggleSidebar() {
     document.getElementById('sidebar').classList.toggle('open');
 }
 
-function toggleControlPanel() {
-    document.getElementById('control-panel').classList.toggle('open');
+function toggleLayersPopover() {
+    const popover = document.getElementById('layers-popover');
+    const btn = document.getElementById('btn-layers');
+    const isOpen = popover.classList.toggle('open');
+    btn.classList.toggle('active', isOpen);
 }
 
+// Cerrar popover al hacer clic fuera
+document.addEventListener('click', (e) => {
+    const popover = document.getElementById('layers-popover');
+    if (popover.classList.contains('open') && !e.target.closest('#dock-wrapper')) {
+        popover.classList.remove('open');
+        document.getElementById('btn-layers').classList.remove('active');
+    }
+});
+
 // =====================================================================
-// ESTADO ORBITAL, VELOCIDAD Y RELOJ DE SIMULACIÓN
+// ESTADO ORBITAL, VELOCIDAD Y RELOJ COMPACTO
 // =====================================================================
 let isPaused = false;
 function togglePause() {
     isPaused = !isPaused;
     const btn = document.getElementById('btn-pause');
     const icon = document.getElementById('pause-icon');
-    const text = document.getElementById('pause-text');
 
     if (isPaused) {
         document.body.classList.add('orbits-paused');
         btn.classList.add('paused');
-        icon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
-        text.innerText = 'Reanudar Órbitas';
+        icon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
     } else {
         document.body.classList.remove('orbits-paused');
         btn.classList.remove('paused');
-        icon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
-        text.innerText = 'Pausar Órbitas';
+        icon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
     }
 }
 
-function setSpeed(multiplier, btn) {
-    currentSpeedMultiplier = multiplier;
-    document.documentElement.style.setProperty('--orbit-speed-multiplier', multiplier);
-    document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+function cycleSpeed() {
+    speedIndex = (speedIndex + 1) % speedSteps.length;
+    currentSpeedMultiplier = speedSteps[speedIndex];
+    document.documentElement.style.setProperty('--orbit-speed-multiplier', currentSpeedMultiplier);
+    document.getElementById('speed-label').textContent = `${currentSpeedMultiplier}x`;
 }
 
 // Reloj orbital calibrado a la órbita terrestre (22 s reales a 1x = 365.25 días)
@@ -371,12 +333,12 @@ setInterval(() => {
     const years = Math.floor(simEarthDays / 365.25);
     const days = Math.floor(simEarthDays % 365.25);
     if (clockTextEl) {
-        clockTextEl.textContent = `Año ${years} · Día ${days}`;
+        clockTextEl.textContent = `${years}a · ${days}d`;
     }
 }, 120);
 
 // =====================================================================
-// CÁMARA, ORBIT CONTROLS (MOUSE & TÁCTIL) Y ZOOM INTERACTIVO
+// CÁMARA, DRAG (MOUSE & TÁCTIL) Y ZOOM
 // =====================================================================
 let currentCamX = 60;
 let currentCamZ = -12;
@@ -419,7 +381,7 @@ function adjustZoom(amount) {
 function resetCameraView() {
     stopFollow();
     currentZoom = 1.0;
-    setCamera('3d', document.querySelector('.cam-btn'));
+    setCamera('3d', document.querySelector('.cam-btn[data-cam="3d"]'));
 }
 
 // Click & Drag + Táctil
@@ -431,13 +393,12 @@ const stageEl = document.getElementById('space-stage');
 function isUiTarget(target) {
     return Boolean(
         target.closest('#sidebar') ||
-        target.closest('#control-panel') ||
+        target.closest('#sidebar-toggle') ||
+        target.closest('#dock-wrapper') ||
         target.closest('.search-container') ||
         target.closest('.zoom-overlay') ||
-        target.closest('.compare-overlay') ||
-        target.closest('.tour-card') ||
-        target.closest('.hud-bottom-left') ||
-        target.closest('.follow-banner')
+        target.closest('.follow-banner') ||
+        target.closest('.sim-clock')
     );
 }
 
@@ -491,10 +452,9 @@ window.addEventListener('touchmove', (e) => {
 window.addEventListener('touchend', endDrag);
 window.addEventListener('touchcancel', endDrag);
 
-// Zoom con rueda del ratón
 window.addEventListener('wheel', (e) => {
-    if (isAnyModalOpen()) return;
-    if (e.target.closest('#sidebar') || e.target.closest('#control-panel') || e.target.closest('.tour-card')) return;
+    if (isModalOpen()) return;
+    if (e.target.closest('#sidebar') || e.target.closest('#dock-wrapper')) return;
 
     e.preventDefault();
     const zoomDelta = e.deltaY > 0 ? -0.09 : 0.09;
@@ -529,28 +489,20 @@ function updateFollowLoop() {
         return;
     }
 
-    if (!document.hidden && !isAnyModalOpen()) {
+    if (!document.hidden && !isModalOpen()) {
         const anchor = document.querySelector(`[data-body="${followedBodyId}"]`);
         if (anchor) {
             const rect = anchor.getBoundingClientRect();
-            const targetScreenX = rect.left + rect.width / 2;
-            const targetScreenY = rect.top + rect.height / 2;
-            const desiredX = window.innerWidth / 2;
-            // Si el tour guiado está abierto, centra el planeta ligeramente arriba de la tarjeta
-            const desiredY = tourActive ? window.innerHeight * 0.39 : window.innerHeight * 0.5;
-
-            const errX = desiredX - targetScreenX;
-            const errY = desiredY - targetScreenY;
-
-            const factor = 0.14;
-            setPan(currentPanX + errX * factor, currentPanY + errY * factor, false);
+            const errX = (window.innerWidth / 2) - (rect.left + rect.width / 2);
+            const errY = (window.innerHeight / 2) - (rect.top + rect.height / 2);
+            setPan(currentPanX + errX * 0.14, currentPanY + errY * 0.14, false);
         }
     }
 
     followRafId = requestAnimationFrame(updateFollowLoop);
 }
 
-function followObject(id, targetZoom = 1.65, showBanner = true) {
+function followObject(id, targetZoom = 1.75) {
     const data = universeData[id];
     if (!data || !data.orbitable) return;
 
@@ -558,12 +510,8 @@ function followObject(id, targetZoom = 1.65, showBanner = true) {
     currentZoom = targetZoom;
     applyCamera(true);
 
-    if (showBanner && !tourActive) {
-        followTargetNameEl.textContent = data.title;
-        followBannerEl.classList.add('active');
-    } else {
-        followBannerEl.classList.remove('active');
-    }
+    followTargetNameEl.textContent = data.title;
+    followBannerEl.classList.add('active');
 
     if (!followRafId) {
         followRafId = requestAnimationFrame(updateFollowLoop);
@@ -574,12 +522,11 @@ function followFromModal() {
     if (!activeObjId) return;
     const idToFollow = activeObjId;
     closeZoom();
-    followObject(idToFollow, 1.75, true);
+    followObject(idToFollow, 1.75);
 }
 
 function inspectFollowed() {
-    if (!followedBodyId) return;
-    selectObject(followedBodyId);
+    if (followedBodyId) selectObject(followedBodyId);
 }
 
 function stopFollow(resetPan = true) {
@@ -589,14 +536,37 @@ function stopFollow(resetPan = true) {
         followRafId = null;
     }
     followBannerEl.classList.remove('active');
-    if (resetPan) {
-        setPan(0, 0, true);
-    }
+    if (resetPan) setPan(0, 0, true);
 }
 
 // =====================================================================
-// INTERRUPTORES DE CAPAS Y DESTINO ALEATORIO
+// CAPAS VISUALES Y DESTINO ALEATORIO
 // =====================================================================
+let meteorsEnabled = true;
+let parallaxEnabled = true;
+
+function toggleLayerBtn(layer, btn) {
+    const enabled = btn.classList.toggle('active');
+    if (layer === 'orbits') {
+        document.body.classList.toggle('hide-orbits', !enabled);
+    } else if (layer === 'labels') {
+        document.body.classList.toggle('hide-labels', !enabled);
+    } else if (layer === 'meteors') {
+        meteorsEnabled = enabled;
+        if (!enabled) meteors = [];
+    } else if (layer === 'parallax') {
+        parallaxEnabled = enabled;
+        if (!enabled) {
+            currentTiltX = 0;
+            currentTiltY = 0;
+            starParallaxX = 0;
+            starParallaxY = 0;
+            document.documentElement.style.setProperty('--mouse-x', '0deg');
+            document.documentElement.style.setProperty('--mouse-y', '0deg');
+        }
+    }
+}
+
 function selectRandomObject() {
     const keys = Object.keys(universeData);
     let randomKey = keys[Math.floor(Math.random() * keys.length)];
@@ -604,39 +574,6 @@ function selectRandomObject() {
         randomKey = keys[(keys.indexOf(randomKey) + 1) % keys.length];
     }
     selectObject(randomKey);
-}
-
-function toggleOrbitLines(show) {
-    document.body.classList.toggle('hide-orbits', !show);
-}
-
-function togglePlanetLabels(show) {
-    document.body.classList.toggle('hide-labels', !show);
-}
-
-let meteorsEnabled = !prefersReducedMotion;
-function toggleMeteors(enabled) {
-    meteorsEnabled = enabled;
-    if (!enabled) meteors = [];
-}
-
-let parallaxEnabled = !prefersReducedMotion;
-function toggleParallax(enabled) {
-    parallaxEnabled = enabled;
-    if (!enabled) {
-        currentTiltX = 0;
-        currentTiltY = 0;
-        document.documentElement.style.setProperty('--mouse-x', '0deg');
-        document.documentElement.style.setProperty('--mouse-y', '0deg');
-    }
-}
-
-// Sincronizar checkboxes si el sistema prefiere movimiento reducido
-if (prefersReducedMotion) {
-    const mToggle = document.getElementById('toggle-meteors');
-    const pToggle = document.getElementById('toggle-parallax');
-    if (mToggle) mToggle.checked = false;
-    if (pToggle) pToggle.checked = false;
 }
 
 // =====================================================================
@@ -657,9 +594,7 @@ function applyModalImage(imageEntry, title) {
     const src = typeof imageEntry === 'string' ? imageEntry : imageEntry.src;
     const isWide = typeof imageEntry === 'object' && Boolean(imageEntry.wide);
 
-    if (viewerEl) {
-        viewerEl.classList.toggle('wide-frame', isWide);
-    }
+    if (viewerEl) viewerEl.classList.toggle('wide-frame', isWide);
 
     imgEl.alt = title;
     imgEl.onerror = () => {
@@ -679,11 +614,9 @@ function selectObject(id) {
     imgRotationAngle = 0;
 
     hideTooltip();
-    closeCompareModal();
 
     if (window.innerWidth <= 900) {
         document.getElementById('sidebar').classList.remove('open');
-        document.getElementById('control-panel').classList.remove('open');
     }
 
     document.getElementById('info-title').innerText = data.title;
@@ -691,28 +624,26 @@ function selectObject(id) {
     document.getElementById('info-text').innerText = data.text;
     document.getElementById('data-dist').innerText = data.dist;
     document.getElementById('data-temp').innerText = data.temp;
-
     document.getElementById('data-mass').innerText = data.mass || 'N/A';
     document.getElementById('data-diameter').innerText = data.diameter || 'N/A';
     document.getElementById('data-gravity').innerText = data.gravity || 'N/A';
     document.getElementById('data-period').innerText = data.period || 'N/A';
-
     document.getElementById('info-curiosity').innerText = data.curiosity || '';
 
     const followBtn = document.getElementById('btn-follow-modal');
-    if (followBtn) {
-        followBtn.style.display = data.orbitable ? 'flex' : 'none';
-    }
+    if (followBtn) followBtn.style.display = data.orbitable ? 'flex' : 'none';
 
     switchTab('general', document.querySelector('.tab-btn'));
 
     const imgEl = document.getElementById('current-cosmic-img');
     const viewerEl = document.getElementById('image-viewer-3d');
     const hintEl = document.getElementById('rotation-hint');
-    const hasMultipleImages = Array.isArray(data.images) && data.images.length > 1;
+    const counterEl = document.getElementById('img-counter');
+    const hasMultiple = Array.isArray(data.images) && data.images.length > 1;
 
-    if (hintEl) hintEl.style.display = hasMultipleImages ? 'flex' : 'none';
-    if (viewerEl) viewerEl.classList.toggle('single-image', !hasMultipleImages);
+    if (hintEl) hintEl.style.display = hasMultiple ? 'flex' : 'none';
+    if (counterEl && hasMultiple) counterEl.textContent = `1 / ${data.images.length}`;
+    if (viewerEl) viewerEl.classList.toggle('single-image', !hasMultiple);
 
     applyModalImage(data.images[0], data.title);
     imgEl.style.transform = "rotate(0deg) scale(1)";
@@ -725,10 +656,12 @@ function selectObject(id) {
 function rotateImage() {
     const data = universeData[activeObjId];
     if (!data || !data.images || data.images.length <= 1) return;
-    
+
     currentImgIndex = (currentImgIndex + 1) % data.images.length;
     const imgEl = document.getElementById('current-cosmic-img');
     const nextEntry = data.images[currentImgIndex];
+    const counterEl = document.getElementById('img-counter');
+    if (counterEl) counterEl.textContent = `${currentImgIndex + 1} / ${data.images.length}`;
 
     if (nextEntry.wide) {
         imgEl.style.opacity = "0.25";
@@ -758,284 +691,19 @@ function closeZoom() {
 }
 
 // =====================================================================
-// COMPARADOR PLANETARIO + CALCULADORA DE PESO
-// =====================================================================
-function initCompareSelectors() {
-    const selA = document.getElementById('compare-select-a');
-    const selB = document.getElementById('compare-select-b');
-    if (!selA || !selB) return;
-
-    const keys = Object.keys(universeData);
-    [selA, selB].forEach(sel => {
-        sel.innerHTML = '';
-        keys.forEach(k => {
-            const opt = document.createElement('option');
-            opt.value = k;
-            opt.textContent = universeData[k].title;
-            sel.appendChild(opt);
-        });
-    });
-
-    selA.value = 'tierra';
-    selB.value = 'jupiter';
-}
-
-function openCompareModal(preselectId) {
-    if (document.getElementById('zoom-overlay').classList.contains('active')) {
-        closeZoom();
-    }
-    if (tourActive) stopGuidedTour();
-
-    const selA = document.getElementById('compare-select-a');
-    const selB = document.getElementById('compare-select-b');
-    if (preselectId && universeData[preselectId]) {
-        selA.value = 'tierra';
-        selB.value = preselectId === 'tierra' ? 'jupiter' : preselectId;
-    }
-
-    updateComparison();
-    document.getElementById('compare-overlay').classList.add('active');
-}
-
-document.getElementById('compare-overlay').addEventListener('click', (e) => {
-    if (e.target.id === 'compare-overlay') closeCompareModal();
-});
-
-function closeCompareModal() {
-    const overlay = document.getElementById('compare-overlay');
-    if (overlay) overlay.classList.remove('active');
-    resumeCanvasIfNeeded();
-}
-
-function formatWeight(earthKg, body) {
-    if (typeof body.gravityMs2 === 'number') {
-        const val = earthKg * (body.gravityMs2 / 9.807);
-        if (val < 0.1) return `${val.toFixed(3)} kg`;
-        if (val >= 1000) return `${Math.round(val).toLocaleString('es-ES')} kg`;
-        return `${val.toFixed(1)} kg`;
-    }
-    return body.gravityNote || 'No aplica';
-}
-
-function updateComparison() {
-    const keyA = document.getElementById('compare-select-a').value;
-    const keyB = document.getElementById('compare-select-b').value;
-    const bodyA = universeData[keyA];
-    const bodyB = universeData[keyB];
-    if (!bodyA || !bodyB) return;
-
-    const imgA = document.getElementById('compare-img-a');
-    const imgB = document.getElementById('compare-img-b');
-    imgA.src = bodyA.thumb;
-    imgA.alt = bodyA.title;
-    imgB.src = bodyB.thumb;
-    imgB.alt = bodyB.title;
-
-    document.getElementById('compare-name-a').textContent = bodyA.title;
-    document.getElementById('compare-name-b').textContent = bodyB.title;
-    document.getElementById('compare-diam-a').textContent = bodyA.diameter;
-    document.getElementById('compare-diam-b').textContent = bodyB.diameter;
-
-    // Escala visual proporcional (suavizada con raíz para que diferencias de 100x sigan siendo visibles)
-    const ratioBadge = document.getElementById('compare-ratio-badge');
-    if (bodyA.diameterKm && bodyB.diameterKm) {
-        const maxD = Math.max(bodyA.diameterKm, bodyB.diameterKm);
-        const minD = Math.min(bodyA.diameterKm, bodyB.diameterKm);
-        const realRatio = maxD / minD;
-
-        const sizeA = Math.max(24, Math.round(112 * Math.pow(bodyA.diameterKm / maxD, 0.45)));
-        const sizeB = Math.max(24, Math.round(112 * Math.pow(bodyB.diameterKm / maxD, 0.45)));
-        imgA.style.width = `${sizeA}px`;
-        imgA.style.height = `${sizeA}px`;
-        imgB.style.width = `${sizeB}px`;
-        imgB.style.height = `${sizeB}px`;
-
-        if (keyA === keyB || realRatio < 1.03) {
-            ratioBadge.textContent = 'Tamaño equivalente (1.0×)';
-        } else {
-            const bigger = bodyA.diameterKm > bodyB.diameterKm ? bodyA.title : bodyB.title;
-            const formatted = realRatio >= 100 ? Math.round(realRatio).toLocaleString('es-ES') : realRatio.toFixed(1);
-            ratioBadge.textContent = `${bigger} es ${formatted}× más grande`;
-        }
-    } else {
-        imgA.style.width = '82px';
-        imgA.style.height = '82px';
-        imgB.style.width = '82px';
-        imgB.style.height = '82px';
-        ratioBadge.textContent = 'Escala interestelar / difusa';
-    }
-
-    // Calculadora de peso
-    const rawWeight = parseFloat(document.getElementById('weight-input').value);
-    const earthKg = Number.isFinite(rawWeight) && rawWeight > 0 ? Math.min(10000, rawWeight) : 70;
-    document.getElementById('weight-label-a').textContent = `En ${bodyA.title}`;
-    document.getElementById('weight-label-b').textContent = `En ${bodyB.title}`;
-    document.getElementById('weight-val-a').textContent = formatWeight(earthKg, bodyA);
-    document.getElementById('weight-val-b').textContent = formatWeight(earthKg, bodyB);
-
-    // Tabla comparativa segura (DOM API)
-    const table = document.getElementById('compare-table');
-    table.innerHTML = '';
-    const metrics = [
-        ['Tipo', bodyA.type, bodyB.type],
-        ['Distancia', bodyA.dist, bodyB.dist],
-        ['Temperatura', bodyA.temp, bodyB.temp],
-        ['Diámetro', bodyA.diameter, bodyB.diameter],
-        ['Masa', bodyA.mass, bodyB.mass],
-        ['Gravedad', bodyA.gravity, bodyB.gravity],
-        ['Período Orbital', bodyA.period, bodyB.period]
-    ];
-
-    metrics.forEach(([label, valA, valB]) => {
-        const row = document.createElement('div');
-        row.className = 'compare-row';
-
-        const cLabel = document.createElement('div');
-        cLabel.className = 'compare-row-label';
-        cLabel.textContent = label;
-
-        const cA = document.createElement('div');
-        cA.className = 'compare-row-val';
-        cA.textContent = valA;
-
-        const cB = document.createElement('div');
-        cB.className = 'compare-row-val';
-        cB.textContent = valB;
-
-        row.append(cLabel, cA, cB);
-        table.appendChild(row);
-    });
-}
-
-// =====================================================================
-// MODO TOUR GUIADO POR EL SISTEMA SOLAR
-// =====================================================================
-const tourStops = [
-    { id: 'sol', zoom: 1.55, camX: 52, camZ: -10, note: 'Iniciamos en el corazón del sistema: el Sol concentra el 99.86% de toda la masa del vecindario planetario.' },
-    { id: 'mercurio', zoom: 1.85, camX: 56, camZ: -15, note: 'El mundo más cercano al Sol completa una vuelta entera cada 88 días, con cambios térmicos de más de 600 °C.' },
-    { id: 'venus', zoom: 1.75, camX: 58, camZ: -18, note: 'Bajo nubes densas de ácido sulfúrico, Venus sufre un efecto invernadero extremo que alcanza los 465 °C.' },
-    { id: 'tierra', zoom: 1.8, camX: 55, camZ: -12, note: 'Nuestro hogar: un oasis azul a 1 UA del Sol con agua líquida, campo magnético protector y placas tectónicas.' },
-    { id: 'luna', zoom: 2.15, camX: 50, camZ: -8, note: 'Orbitando a 384,400 km de la Tierra, la Luna modera nuestras mareas y estabiliza la inclinación del planeta.' },
-    { id: 'marte', zoom: 1.75, camX: 58, camZ: -20, note: 'El Planeta Rojo guarda cauces secos de antiguos ríos y el volcán más alto del sistema solar: el Monte Olimpo.' },
-    { id: 'asteroides', zoom: 1.15, camX: 46, camZ: -10, note: 'Entre Marte y Júpiter orbitan millones de fragmentos rocosos que nunca lograron formar un planeta completo.' },
-    { id: 'jupiter', zoom: 1.55, camX: 58, camZ: -14, note: 'El gigante gaseoso más masivo del sistema, famoso por su Gran Mancha Roja más grande que toda la Tierra.' },
-    { id: 'saturno', zoom: 1.5, camX: 62, camZ: -22, note: 'Rodeado por espectaculares anillos de hielo de agua, Saturno es menos denso que el agua líquida.' },
-    { id: 'urano', zoom: 1.35, camX: 56, camZ: -15, note: 'Un gigante de hielo que rueda de costado con una inclinación de 98° y estaciones de 21 años terrestres.' },
-    { id: 'neptuno', zoom: 1.3, camX: 54, camZ: -10, note: 'El confín planetario: un mundo azul profundo azotado por vientos supersónicos de más de 2,100 km/h.' }
-];
-
-let tourActive = false;
-let tourIndex = 0;
-let tourAutoplay = true;
-let tourTimer = null;
-
-function renderTourStep() {
-    const stop = tourStops[tourIndex];
-    const data = universeData[stop.id];
-    if (!data) return;
-
-    document.getElementById('tour-step-badge').textContent = `Paso ${tourIndex + 1} / ${tourStops.length}`;
-    document.getElementById('tour-title').textContent = data.title;
-    document.getElementById('tour-desc').textContent = stop.note;
-
-    const metaEl = document.getElementById('tour-meta');
-    metaEl.innerHTML = '';
-    [data.dist, data.temp, `Órbita: ${data.period}`].forEach(txt => {
-        const span = document.createElement('span');
-        span.textContent = txt;
-        metaEl.appendChild(span);
-    });
-
-    const pct = ((tourIndex + 1) / tourStops.length) * 100;
-    document.getElementById('tour-progress-fill').style.width = `${pct.toFixed(1)}%`;
-
-    currentCamX = stop.camX;
-    currentCamZ = stop.camZ;
-    currentZoom = stop.zoom;
-
-    if (data.orbitable) {
-        followObject(stop.id, stop.zoom, false);
-    } else {
-        stopFollow(true);
-        applyCamera(true);
-    }
-
-    scheduleTourAutoAdvance();
-}
-
-function scheduleTourAutoAdvance() {
-    clearTimeout(tourTimer);
-    if (!tourActive || !tourAutoplay) return;
-    tourTimer = setTimeout(() => {
-        if (!tourActive || !tourAutoplay || isAnyModalOpen()) return;
-        nextTourStep();
-    }, 8500);
-}
-
-function startGuidedTour() {
-    closeZoom();
-    closeCompareModal();
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('control-panel').classList.remove('open');
-
-    tourActive = true;
-    tourIndex = 0;
-    tourAutoplay = true;
-    document.getElementById('tour-play-btn').textContent = 'Pausar Tour';
-    document.getElementById('tour-card').classList.add('active');
-    renderTourStep();
-}
-
-function nextTourStep() {
-    if (!tourActive) return;
-    tourIndex = (tourIndex + 1) % tourStops.length;
-    renderTourStep();
-}
-
-function prevTourStep() {
-    if (!tourActive) return;
-    tourIndex = (tourIndex - 1 + tourStops.length) % tourStops.length;
-    renderTourStep();
-}
-
-function toggleTourAutoplay() {
-    tourAutoplay = !tourAutoplay;
-    document.getElementById('tour-play-btn').textContent = tourAutoplay ? 'Pausar Tour' : 'Reanudar Tour';
-    if (tourAutoplay) {
-        scheduleTourAutoAdvance();
-    } else {
-        clearTimeout(tourTimer);
-    }
-}
-
-function inspectTourStep() {
-    const stop = tourStops[tourIndex];
-    if (stop) selectObject(stop.id);
-}
-
-function stopGuidedTour() {
-    tourActive = false;
-    clearTimeout(tourTimer);
-    document.getElementById('tour-card').classList.remove('active');
-    stopFollow(true);
-    currentZoom = 1.0;
-    setCamera('3d', document.querySelector('.cam-btn'));
-}
-
-// =====================================================================
-// BUSCADOR EN TIEMPO REAL (SIN TILDES + APERTURA AUTOMÁTICA)
+// BUSCADOR EN TIEMPO REAL
 // =====================================================================
 function filterSearch() {
     const searchInput = document.getElementById('search-bar');
+    const clearBtn = document.getElementById('search-clear-btn');
     const query = normalizeText(searchInput.value);
     const sidebar = document.getElementById('sidebar');
     const menuSections = document.querySelectorAll('#menu-list .menu-section');
     const menuItems = document.querySelectorAll('#menu-list li[data-name]');
     const emptyState = document.getElementById('search-empty');
 
-    if (query) {
-        sidebar.classList.add('open');
-    }
+    if (clearBtn) clearBtn.classList.toggle('visible', query.length > 0);
+    if (query) sidebar.classList.add('open');
 
     let visibleCount = 0;
     menuItems.forEach(item => {
@@ -1071,53 +739,53 @@ function filterSearch() {
     }
 }
 
+function clearSearch() {
+    const input = document.getElementById('search-bar');
+    input.value = '';
+    filterSearch();
+    input.focus();
+}
+
 document.getElementById('search-bar').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
         const firstVisibleBtn = Array.from(document.querySelectorAll('#menu-list li[data-name]'))
             .find(item => item.style.display !== 'none')
             ?.querySelector('button');
-        if (firstVisibleBtn) {
-            firstVisibleBtn.click();
-        }
+        if (firstVisibleBtn) firstVisibleBtn.click();
     }
 });
 
-// Atajos de teclado globales
+// Atajos de teclado
 window.addEventListener('keydown', (e) => {
     const activeTag = document.activeElement?.tagName;
     if (e.key === 'Escape') {
-        if (document.getElementById('compare-overlay').classList.contains('active')) {
-            closeCompareModal();
-        } else if (document.getElementById('zoom-overlay').classList.contains('active')) {
+        if (isModalOpen()) {
             closeZoom();
-        } else if (tourActive) {
-            stopGuidedTour();
         } else if (followedBodyId) {
             stopFollow();
         } else {
             document.getElementById('sidebar').classList.remove('open');
-            document.getElementById('control-panel').classList.remove('open');
+            document.getElementById('layers-popover').classList.remove('open');
+            document.getElementById('btn-layers').classList.remove('active');
         }
-    } else if (e.code === 'Space' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'BUTTON' && activeTag !== 'SELECT') {
-        if (!isAnyModalOpen()) {
+    } else if (e.code === 'Space' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'BUTTON') {
+        if (!isModalOpen()) {
             e.preventDefault();
             togglePause();
         }
-    } else if (tourActive && !isAnyModalOpen()) {
-        if (e.key === 'ArrowRight') nextTourStep();
-        if (e.key === 'ArrowLeft') prevTourStep();
     }
 });
 
 // =====================================================================
-// PARALLAX 3D BAJO DEMANDA (0 % CPU EN REPOSO)
+// PARALLAX 3D BAJO DEMANDA
 // =====================================================================
 let targetTiltX = 0, targetTiltY = 0;
 let currentTiltX = 0, currentTiltY = 0;
+let starParallaxX = 0, starParallaxY = 0;
 let parallaxRafId = null;
 
 function stepParallax() {
-    if (!parallaxEnabled || isDragging || document.hidden || isAnyModalOpen()) {
+    if (!parallaxEnabled || isDragging || document.hidden || isModalOpen()) {
         parallaxRafId = null;
         return;
     }
@@ -1128,6 +796,8 @@ function stepParallax() {
     if (Math.abs(diffX) > 0.02 || Math.abs(diffY) > 0.02) {
         currentTiltX += diffX * 0.08;
         currentTiltY += diffY * 0.08;
+        starParallaxX = currentTiltX * 3.2;
+        starParallaxY = -currentTiltY * 3.2;
         document.documentElement.style.setProperty('--mouse-x', `${currentTiltX.toFixed(2)}deg`);
         document.documentElement.style.setProperty('--mouse-y', `${currentTiltY.toFixed(2)}deg`);
         parallaxRafId = requestAnimationFrame(stepParallax);
@@ -1137,7 +807,7 @@ function stepParallax() {
 }
 
 window.addEventListener('mousemove', (e) => {
-    if (!parallaxEnabled || isDragging || isAnyModalOpen()) return;
+    if (!parallaxEnabled || isDragging || isModalOpen()) return;
     
     const normX = (e.clientX / window.innerWidth) - 0.5;
     const normY = (e.clientY / window.innerHeight) - 0.5;
@@ -1151,14 +821,14 @@ window.addEventListener('mousemove', (e) => {
 }, { passive: true });
 
 // =====================================================================
-// TOOLTIP HOLOGRÁFICO HOVER HUD
+// TOOLTIP HOLOGRÁFICO
 // =====================================================================
 const tooltip = document.getElementById('planet-tooltip');
 const tooltipName = document.getElementById('tooltip-name');
 const tooltipType = document.getElementById('tooltip-type');
 
 function showTooltip(e, name, type) {
-    if (isDragging || isAnyModalOpen()) return;
+    if (isDragging || isModalOpen()) return;
     tooltipName.innerText = name;
     tooltipType.innerText = type;
     tooltip.style.left = `${e.clientX}px`;
@@ -1182,60 +852,122 @@ document.querySelectorAll('[data-tooltip-name]').forEach(el => {
 });
 
 // =====================================================================
-// MOTOR DE ESTRELLAS FUGACES & CANVAS (PAUSA AUTOMÁTICA EN SEGUNDO PLANO)
+// MOTOR ESTELAR REALISTA: 3 CAPAS, RESPLANDOR, DESTELLOS Y DERIVA SUAVE
 // =====================================================================
 const canvas = document.getElementById('space-canvas');
 const ctx = canvas.getContext('2d');
-let width = canvas.width = window.innerWidth;
-let height = canvas.height = window.innerHeight;
+let width = window.innerWidth;
+let height = window.innerHeight;
+let dpr = Math.min(window.devicePixelRatio || 1, 2);
 let cosmosRafId = null;
 
-window.addEventListener('resize', () => {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-    initStarClusters();
-}, { passive: true });
+function resizeCanvas() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initStarField();
+}
+
+window.addEventListener('resize', resizeCanvas, { passive: true });
+
+const spectralPalette = [
+    { core: '#ffffff', glow: '185, 222, 255' }, // Blanco-azulado (A/B)
+    { core: '#dbeeff', glow: '125, 195, 255' }, // Azul estelar (O/B)
+    { core: '#ffffff', glow: '220, 232, 255' }, // Blanco puro (F)
+    { core: '#fff5df', glow: '255, 224, 165' }, // Dorado suave (G)
+    { core: '#ffe2bd', glow: '255, 190, 125' }  // Ámbar cálido (K)
+];
 
 let stars = [];
-function initStarClusters() {
+function initStarField() {
     stars = [];
-    const count = Math.min(95, Math.floor((width * height) / 13000));
-    for (let i = 0; i < count; i++) {
+    const area = width * height;
+    const total = Math.max(170, Math.min(320, Math.floor(area / 4200)));
+
+    for (let i = 0; i < total; i++) {
+        const roll = Math.random();
+        let layer, radius, depth, baseAlpha, hasGlow, hasCross;
+
+        if (roll < 0.62) {
+            // Capa lejana: polvo estelar nítido
+            layer = 0;
+            radius = Math.random() * 0.55 + 0.35;
+            depth = 0.25;
+            baseAlpha = Math.random() * 0.38 + 0.2;
+            hasGlow = false;
+            hasCross = false;
+        } else if (roll < 0.91) {
+            // Capa media: estrellas con centelleo orgánico y suave halo
+            layer = 1;
+            radius = Math.random() * 0.65 + 0.75;
+            depth = 0.6;
+            baseAlpha = Math.random() * 0.35 + 0.45;
+            hasGlow = true;
+            hasCross = false;
+        } else {
+            // Capa cercana: estrellas brillantes con resplandor y destello de 4 puntas
+            layer = 2;
+            radius = Math.random() * 0.8 + 1.25;
+            depth = 1.0;
+            baseAlpha = Math.random() * 0.25 + 0.72;
+            hasGlow = true;
+            hasCross = Math.random() > 0.35;
+        }
+
+        const palette = spectralPalette[Math.floor(Math.random() * spectralPalette.length)];
+        const driftBase = 0.018 + depth * 0.045;
+
         stars.push({
             x: Math.random() * width,
             y: Math.random() * height,
-            radius: Math.random() * 1.3 + 0.3,
-            alpha: Math.random() * 0.8 + 0.2,
-            speed: Math.random() * 0.014 + 0.004,
-            color: Math.random() > 0.3 ? '#ffffff' : (Math.random() > 0.5 ? '#73d2ff' : '#ffd580')
+            vx: (Math.random() * 0.4 + 0.6) * driftBase,
+            vy: (Math.random() * 0.35 - 0.12) * driftBase,
+            radius,
+            depth,
+            baseAlpha,
+            phase: Math.random() * Math.PI * 2,
+            twinkleSpeed: Math.random() * 0.0022 + 0.0008,
+            core: palette.core,
+            glow: palette.glow,
+            hasGlow,
+            hasCross,
+            layer
         });
     }
 }
-initStarClusters();
 
+resizeCanvas();
+
+// Estrellas fugaces con estela degradada realista
 let meteors = [];
 function spawnMeteor() {
-    if (!meteorsEnabled || document.hidden || isAnyModalOpen()) return;
-    
-    const startX = Math.random() * width * 1.2 - (width * 0.1);
-    const startY = Math.random() * (height * 0.35);
-    const angle = (Math.PI / 4) + (Math.random() * 0.2 - 0.1);
-    const speed = Math.random() * 7 + 11;
-    const length = Math.random() * 70 + 80;
-    
+    if (!meteorsEnabled || document.hidden || isModalOpen()) return;
+
+    const fromLeft = Math.random() > 0.3;
+    const startX = fromLeft ? Math.random() * width * 0.85 : width * (0.25 + Math.random() * 0.75);
+    const startY = Math.random() * (height * 0.4);
+    const angle = fromLeft
+        ? (Math.PI / 5) + (Math.random() * 0.25)
+        : (Math.PI - Math.PI / 5) - (Math.random() * 0.25);
+    const speed = Math.random() * 7 + 12;
+    const length = Math.random() * 90 + 100;
+
     meteors.push({
         x: startX,
         y: startY,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        length: length,
+        length,
         opacity: 1,
-        decay: Math.random() * 0.018 + 0.012
+        decay: Math.random() * 0.014 + 0.012
     });
 }
 
 function scheduleNextMeteor() {
-    const nextTime = Math.random() * 3200 + 2200;
+    const nextTime = Math.random() * 3400 + 2400;
     setTimeout(() => {
         spawnMeteor();
         scheduleNextMeteor();
@@ -1243,28 +975,76 @@ function scheduleNextMeteor() {
 }
 scheduleNextMeteor();
 
-function renderCosmos() {
-    if (document.hidden || isAnyModalOpen()) {
+function drawHeroCross(x, y, size, alpha, glowRgb) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(${glowRgb}, ${alpha * 0.55})`;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(x - size, y);
+    ctx.lineTo(x + size, y);
+    ctx.moveTo(x, y - size);
+    ctx.lineTo(x, y + size);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function renderCosmos(now) {
+    if (document.hidden || isModalOpen()) {
         cosmosRafId = null;
         return;
     }
 
     ctx.clearRect(0, 0, width, height);
 
+    const t = now || performance.now();
+
     for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
-        if (!prefersReducedMotion) {
-            s.alpha += s.speed;
-            if (s.alpha > 0.95 || s.alpha < 0.2) s.speed = -s.speed;
+
+        // Deriva celeste continua y suave
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.x > width + 20) s.x = -20;
+        if (s.x < -20) s.x = width + 20;
+        if (s.y > height + 20) s.y = -20;
+        if (s.y < -20) s.y = height + 20;
+
+        // Parallax por capa de profundidad
+        const px = s.x - starParallaxX * s.depth;
+        const py = s.y - starParallaxY * s.depth;
+
+        // Centelleo sinusoidal orgánico
+        const twinkle = 0.65 + 0.35 * Math.sin(t * s.twinkleSpeed + s.phase);
+        const alpha = Math.max(0.12, Math.min(1, s.baseAlpha * twinkle));
+
+        // Resplandor radial luminoso
+        if (s.hasGlow) {
+            const glowRadius = s.radius * (s.layer === 2 ? 7.5 : 4.2);
+            const grad = ctx.createRadialGradient(px, py, 0, px, py, glowRadius);
+            grad.addColorStop(0, `rgba(${s.glow}, ${alpha * 0.65})`);
+            grad.addColorStop(0.35, `rgba(${s.glow}, ${alpha * 0.2})`);
+            grad.addColorStop(1, `rgba(${s.glow}, 0)`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(px, py, glowRadius, 0, Math.PI * 2);
+            ctx.fill();
         }
-        
+
+        // Destello sutil en cruz para estrellas brillantes
+        if (s.hasCross) {
+            drawHeroCross(px, py, s.radius * (4.2 + twinkle * 2.2), alpha, s.glow);
+        }
+
+        // Núcleo nítido de la estrella
+        ctx.fillStyle = s.core;
+        ctx.globalAlpha = alpha;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-        ctx.fillStyle = s.color;
-        ctx.globalAlpha = Math.max(0.15, Math.min(1, s.alpha));
+        ctx.arc(px, py, s.radius, 0, Math.PI * 2);
         ctx.fill();
+        ctx.globalAlpha = 1;
     }
 
+    // Estrellas fugaces con estela degradada
     if (meteorsEnabled && meteors.length > 0) {
         for (let i = meteors.length - 1; i >= 0; i--) {
             const m = meteors[i];
@@ -1277,22 +1057,30 @@ function renderCosmos() {
                 continue;
             }
 
-            const speedMag = Math.hypot(m.vx, m.vy);
-            const tailX = m.x - (m.vx / speedMag) * m.length;
-            const tailY = m.y - (m.vy / speedMag) * m.length;
+            const mag = Math.hypot(m.vx, m.vy);
+            const tailX = m.x - (m.vx / mag) * m.length;
+            const tailY = m.y - (m.vy / mag) * m.length;
 
+            const tailGrad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+            tailGrad.addColorStop(0, `rgba(255, 255, 255, ${m.opacity})`);
+            tailGrad.addColorStop(0.3, `rgba(120, 230, 255, ${m.opacity * 0.7})`);
+            tailGrad.addColorStop(1, 'rgba(0, 180, 255, 0)');
+
+            ctx.strokeStyle = tailGrad;
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(m.x, m.y);
             ctx.lineTo(tailX, tailY);
-            ctx.strokeStyle = `rgba(0, 225, 255, ${m.opacity * 0.75})`;
-            ctx.lineWidth = 1.8;
-            ctx.globalAlpha = m.opacity;
             ctx.stroke();
 
+            // Cabeza incandescente con halo
+            const headGrad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 6);
+            headGrad.addColorStop(0, `rgba(255, 255, 255, ${m.opacity})`);
+            headGrad.addColorStop(1, 'rgba(120, 230, 255, 0)');
+            ctx.fillStyle = headGrad;
             ctx.beginPath();
-            ctx.arc(m.x, m.y, 1.8, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.globalAlpha = m.opacity;
+            ctx.arc(m.x, m.y, 6, 0, Math.PI * 2);
             ctx.fill();
         }
     }
@@ -1301,18 +1089,14 @@ function renderCosmos() {
 }
 
 function resumeCanvasIfNeeded() {
-    if (!cosmosRafId && !document.hidden && !isAnyModalOpen()) {
+    if (!cosmosRafId && !document.hidden && !isModalOpen()) {
         cosmosRafId = requestAnimationFrame(renderCosmos);
     }
 }
 
 document.addEventListener('visibilitychange', () => {
     lastClockTick = performance.now();
-    if (!document.hidden) {
-        resumeCanvasIfNeeded();
-    }
+    if (!document.hidden) resumeCanvasIfNeeded();
 });
 
-// Inicialización
-initCompareSelectors();
 resumeCanvasIfNeeded();
