@@ -78,19 +78,22 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
     left: max(16px, env(safe-area-inset-left));
     right: max(16px, env(safe-area-inset-right));
     z-index: 165;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 340px) 1fr;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
     pointer-events: none;
     transition: opacity 0.3s ease;
+    transform: translate3d(0, 0, 0);
+    isolation: isolate;
 }
 
 .search-container {
     position: relative;
-    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     max-width: 340px;
+    justify-self: center;
     display: flex;
     align-items: center;
     pointer-events: auto;
@@ -156,6 +159,7 @@ h1, h2, h3, h4, .badge, .tooltip-header, .dock-speed-btn {
 
 .floating-catalog-btn {
     position: relative;
+    justify-self: start;
     flex-shrink: 0;
     width: 40px;
     height: 40px;
@@ -462,6 +466,7 @@ body.measure-mode .space-stage {
 
 .clock-wrapper {
     position: relative;
+    justify-self: end;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -546,8 +551,10 @@ body.measure-mode .space-stage {
 .sim-clock {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 7px;
-    padding: 7px 12px;
+    width: 118px;
+    padding: 7px 10px;
     background: rgba(7, 11, 22, 0.78);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -557,6 +564,7 @@ body.measure-mode .space-stage {
     font-weight: 600;
     color: #c2d7ec;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     cursor: pointer;
     transition: border-color 0.2s ease, color 0.2s ease, opacity 0.35s ease;
 }
@@ -570,6 +578,7 @@ body.measure-mode .space-stage {
 .sim-clock-dot {
     width: 6px;
     height: 6px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: #00ffcc;
     box-shadow: 0 0 8px #00ffcc;
@@ -1964,6 +1973,16 @@ body.tab-hidden * {
     }
 }
 
+@media (max-width: 640px) {
+    .top-hud {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .search-container {
+        max-width: none;
+    }
+}
+
 @media (max-width: 540px) {
     .top-hud {
         top: max(10px, env(safe-area-inset-top));
@@ -1982,7 +2001,8 @@ body.tab-hidden * {
     }
 
     .sim-clock {
-        padding: 7px 9px;
+        width: 104px;
+        padding: 7px 8px;
         font-size: 10.5px;
         gap: 5px;
     }
@@ -2066,7 +2086,8 @@ body.tab-hidden * {
     }
 
     .sim-clock {
-        padding: 6px 8px;
+        width: 96px;
+        padding: 6px 6px;
         font-size: 10px;
     }
 }

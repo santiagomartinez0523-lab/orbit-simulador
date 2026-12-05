@@ -386,10 +386,12 @@ const HALLEY_PERIOD_DAYS = 75.32 * 365.25;
 let simDateMs = Date.now();
 let lastClockTick = performance.now();
 const clockTextEl = document.getElementById('sim-clock-text');
+const stageEl = document.getElementById('space-stage');
 
 function formatSimDate(ms) {
     const d = new Date(ms);
-    return `${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${day} ${monthNames[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 function toIsoDate(ms) {
@@ -469,7 +471,7 @@ function jumpToDate(isoStr) {
 function cycleSpeed() {
     speedIndex = (speedIndex + 1) % speedSteps.length;
     currentSpeedMultiplier = speedSteps[speedIndex];
-    document.documentElement.style.setProperty('--orbit-speed-multiplier', currentSpeedMultiplier);
+    stageEl.style.setProperty('--orbit-speed-multiplier', currentSpeedMultiplier);
     document.getElementById('speed-label').textContent = `${currentSpeedMultiplier}x`;
     applyOrbitPhasesForDate(simDateMs);
 }
@@ -523,10 +525,10 @@ function applyCamera(smooth = false) {
         clearTimeout(camTransitionTimer);
         camTransitionTimer = setTimeout(() => solarSystem.classList.remove('smooth-transition'), 650);
     }
-    document.documentElement.style.setProperty('--cam-x', `${currentCamX.toFixed(1)}deg`);
-    document.documentElement.style.setProperty('--cam-z', `${currentCamZ.toFixed(1)}deg`);
-    document.documentElement.style.setProperty('--zoom-level', currentZoom.toFixed(2));
-    document.documentElement.style.setProperty('--total-scale', (currentZoom * currentBaseScale).toFixed(3));
+    stageEl.style.setProperty('--cam-x', `${currentCamX.toFixed(1)}deg`);
+    stageEl.style.setProperty('--cam-z', `${currentCamZ.toFixed(1)}deg`);
+    stageEl.style.setProperty('--zoom-level', currentZoom.toFixed(2));
+    stageEl.style.setProperty('--total-scale', (currentZoom * currentBaseScale).toFixed(3));
 }
 
 function setCamera(type, btn) {
@@ -553,7 +555,6 @@ function resetCameraView() {
 let isDragging = false;
 let startX = 0, startY = 0;
 let hasDragged = false;
-const stageEl = document.getElementById('space-stage');
 
 function isUiTarget(target) {
     return Boolean(
@@ -666,8 +667,8 @@ function setPan(x, y, smooth = false) {
         solarPanEl.classList.add('smooth-pan');
         setTimeout(() => solarPanEl.classList.remove('smooth-pan'), 620);
     }
-    document.documentElement.style.setProperty('--pan-x', `${x.toFixed(1)}px`);
-    document.documentElement.style.setProperty('--pan-y', `${y.toFixed(1)}px`);
+    stageEl.style.setProperty('--pan-x', `${x.toFixed(1)}px`);
+    stageEl.style.setProperty('--pan-y', `${y.toFixed(1)}px`);
 }
 
 function updateFollowLoop() {
@@ -754,8 +755,8 @@ function toggleLayerBtn(layer, btn) {
             currentTiltY = 0;
             starParallaxX = 0;
             starParallaxY = 0;
-            document.documentElement.style.setProperty('--mouse-x', '0deg');
-            document.documentElement.style.setProperty('--mouse-y', '0deg');
+            stageEl.style.setProperty('--mouse-x', '0deg');
+            stageEl.style.setProperty('--mouse-y', '0deg');
         }
     }
 }
@@ -826,8 +827,8 @@ function toggleLowPowerMode(forceState) {
         currentTiltY = 0;
         starParallaxX = 0;
         starParallaxY = 0;
-        document.documentElement.style.setProperty('--mouse-x', '0deg');
-        document.documentElement.style.setProperty('--mouse-y', '0deg');
+        stageEl.style.setProperty('--mouse-x', '0deg');
+        stageEl.style.setProperty('--mouse-y', '0deg');
         resizeCanvas();
         renderStaticLowPowerStars();
         startLowPowerLoop();
@@ -1290,8 +1291,8 @@ function stepParallax() {
         currentTiltY += diffY * 0.08;
         starParallaxX = currentTiltX * 3.2;
         starParallaxY = -currentTiltY * 3.2;
-        document.documentElement.style.setProperty('--mouse-x', `${currentTiltX.toFixed(2)}deg`);
-        document.documentElement.style.setProperty('--mouse-y', `${currentTiltY.toFixed(2)}deg`);
+        stageEl.style.setProperty('--mouse-x', `${currentTiltX.toFixed(2)}deg`);
+        stageEl.style.setProperty('--mouse-y', `${currentTiltY.toFixed(2)}deg`);
         parallaxRafId = requestAnimationFrame(stepParallax);
     } else {
         parallaxRafId = null;
@@ -1451,8 +1452,8 @@ function updateResponsiveScale() {
     const fitW = (vw - (vw <= 540 ? 20 : 36)) / orbitSpan;
     const fitH = (vh - reservedH) / 700;
     currentBaseScale = Math.max(0.24, Math.min(1.02, Math.min(fitW, fitH)));
-    document.documentElement.style.setProperty('--base-scale', currentBaseScale.toFixed(3));
-    document.documentElement.style.setProperty('--total-scale', (currentZoom * currentBaseScale).toFixed(3));
+    stageEl.style.setProperty('--base-scale', currentBaseScale.toFixed(3));
+    stageEl.style.setProperty('--total-scale', (currentZoom * currentBaseScale).toFixed(3));
 }
 
 function resizeCanvas() {
